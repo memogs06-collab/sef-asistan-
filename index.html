@@ -7021,12 +7021,49 @@ function lbOpen(id){
 }
 window.lbOpen=lbOpen;
 
+
+/* ---------- Tarif kartı (resim olarak paylaş) ---------- */
+function cardCanvas(r){
+  var W=1080,P=64,c=document.createElement("canvas"),x=c.getContext("2d");
+  var ings=(r.ingredients||[]).map(function(i){var q=String(i[1]==null?"":i[1]).trim(),u=String(i[2]||"").trim();return "• "+i[0]+(q?": "+q+(u?" "+u:""):"")});
+  var sts=steps(r).map(function(s,i){return (i+1)+". "+s});
+  function wrap(t,font,maxw){x.font=font;var w=t.split(/\s+/),l=[],cur="";w.forEach(function(a){var tt=cur?cur+" "+a:a;if(x.measureText(tt).width>maxw&&cur){l.push(cur);cur=a}else cur=tt});if(cur)l.push(cur);return l}
+  var FT="700 56px sans-serif",FH="700 38px sans-serif",FB="32px sans-serif",LH=44;
+  var tl=wrap(r.name||"Tarif",FT,W-2*P);
+  var blocks=[];
+  blocks.push(["Malzemeler ("+(r.base||"")+" porsiyon)",ings.reduce(function(a,t){return a.concat(wrap(t,FB,W-2*P))},[])]);
+  blocks.push(["Yapılışı",sts.reduce(function(a,t){return a.concat(wrap(t,FB,W-2*P),[""])},[]).slice(0,-1)]);
+  var H=P+tl.length*70+30;blocks.forEach(function(b){H+=70+b[1].length*LH+20});H+=120;
+  c.width=W;c.height=Math.max(H,600);
+  x.fillStyle="#14213a";x.fillRect(0,0,W,c.height);
+  x.fillStyle="#c59655";x.fillRect(0,0,W,14);
+  x.fillStyle="#fff";x.font=FT;x.textBaseline="top";var y=P;tl.forEach(function(t){x.fillText(t,P,y);y+=70});y+=10;
+  blocks.forEach(function(b){x.fillStyle="#c59655";x.font=FH;x.fillText(b[0],P,y);y+=58;x.fillStyle="#f3efe6";x.font=FB;b[1].forEach(function(t){x.fillText(t,P,y);y+=LH});y+=32});
+  x.fillStyle="#c59655";x.fillRect(P,c.height-96,W-2*P,2);
+  x.font="28px sans-serif";x.fillStyle="#c9c2b0";x.fillText("Profesyonel Şef Asistanı · sefasistan.com.tr",P,c.height-70);
+  return c;
+}
+function cardOpen(id){
+  var r=rec(id);if(!r)return;var cv;
+  try{cv=cardCanvas(r)}catch(e){alert("Kart hazırlanamadı");return}
+  var fname=String(r.name||"tarif").toLocaleLowerCase("tr").replace(/[^a-z0-9çğıöşü]+/g,"-")+".png";
+  cv.toBlob(function(b){
+    if(!b)return;
+    var file;try{file=new File([b],fname,{type:"image/png"})}catch(e){}
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:r.name}).catch(function(){});return}
+    var url=URL.createObjectURL(b),o=document.createElement("div");o.id="ckCardOv";
+    o.style.cssText="position:fixed;inset:0;z-index:200;background:rgba(10,15,25,.92);overflow:auto;padding:16px;text-align:center";
+    o.innerHTML='<div style="color:#fff;font-weight:700;margin-bottom:10px">Kartı basılı tutup kaydedebilir ya da aşağıdan indirebilirsin</div><img src="'+url+'" alt="Tarif kartı" style="max-width:100%;border-radius:12px"><div style="margin:14px 0"><a href="'+url+'" download="'+E(fname)+'" style="display:inline-block;padding:14px 20px;background:#c59655;color:#142132;border-radius:12px;font-weight:800;text-decoration:none">⬇️ İndir</a> <button type="button" id="ckCardX" style="padding:14px 20px;border-radius:12px;border:0;font-weight:800">Kapat</button></div>';
+    document.body.appendChild(o);$("ckCardX").onclick=function(){o.remove();URL.revokeObjectURL(url)};
+  },"image/png");
+}
+
 /* ---------- Tarif sayfasına ekle ---------- */
 function addUi(id){
   var d=$("recipeDetail");if(!d)return;var r=rec(id);if(!r)return;
   [].forEach.call(d.querySelectorAll("#ckBar,#ckNote"),function(x){x.remove()});
   var bar=document.createElement("div");bar.id="ckBar";
-  bar.innerHTML='<button type="button" class="btn gold" id="ckGo">👨‍🍳 Pişirme modu</button><button type="button" class="btn light" id="lbGo">🏷️ Alerjen etiketi</button>';
+  bar.innerHTML='<button type="button" class="btn gold" id="ckGo">👨‍🍳 Pişirme modu</button><button type="button" class="btn light" id="lbGo">🏷️ Alerjen etiketi</button><button type="button" class="btn light" id="ckCard">🖼️ Tarif kartı</button>';
   var note=document.createElement("details");note.id="ckNote";
   var cur=getNote(id);note.open=!!cur;
   note.innerHTML='<summary>📝 Notum'+(cur?" (kayıtlı)":"")+'</summary><textarea id="ckTa" maxlength="2000" placeholder="Bu tarifle ilgili kendi notların: tuz azalttım, 10 dk uzattım, müşteri şunu istedi…">'+E(cur)+'</textarea><div class="ckSaved" id="ckSv">Bu cihazda saklanır.</div>';
@@ -7036,6 +7073,7 @@ function addUi(id){
   else{d.appendChild(bar);d.appendChild(note)}
   $("ckGo").onclick=function(){ckOpen(id)};
   $("lbGo").onclick=function(){lbOpen(id)};
+  $("ckCard").onclick=function(){cardOpen(id)};
   var t=null;$("ckTa").oninput=function(){var v=this.value;$("ckSv").textContent="Kaydediliyor…";clearTimeout(t);t=setTimeout(function(){setNote(id,v.trim());$("ckSv").textContent=v.trim()?"Kaydedildi ✓":"Not silindi.";var s=note.querySelector("summary");if(s)s.textContent="📝 Notum"+(v.trim()?" (kayıtlı)":"")},500)};
 }
 window.addEventListener("load",function(){
