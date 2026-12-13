@@ -7341,6 +7341,53 @@ html body #bar button span{font-size:27px}
 .nuMenuRow .r input{width:90px;min-height:44px}.nuMenuRow .r button{flex:1;border:0;border-radius:12px;background:#c59655;color:#142132;font-weight:800;font-size:16px;min-height:44px}
 @media print{.nuModal{display:none!important}}
 </style>
+<style id="nuCss2">
+/* ===== Sade liste görünümü ===== */
+html body{background:#f2f2f7;color:#111}
+.nuHome{padding-bottom:30px}
+.nuTitle{font:700 34px/1.1 Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:-.03em;margin:6px 2px 2px;color:#111}
+.nuHello{color:#6c6c70;font-size:16px;margin:0 2px 16px}
+.nuAsk2{display:flex;align-items:center;background:#e3e3e8;border-radius:14px;padding:4px 4px 4px 14px}
+.nuAsk2 input{flex:1;min-width:0;border:0;background:transparent;font-size:18px;padding:13px 4px;outline:none;color:#111}
+.nuAsk2 button{width:52px;height:46px;border:0;border-radius:11px;background:#0a84ff;color:#fff;font-size:22px}
+.nuHint{font-size:14px;color:#8a8a8e;margin:8px 4px 0}
+.nuCap{font:600 13px Inter,system-ui,sans-serif;letter-spacing:.05em;color:#6c6c70;text-transform:uppercase;margin:26px 6px 8px}
+.nuG{background:#fff;border-radius:16px;overflow:hidden}
+.nuR{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:11px 14px;border:0;border-bottom:1px solid #ececf0;background:#fff;text-align:left;font:inherit;color:#111;position:relative}
+.nuR:last-child{border-bottom:0}.nuR:active{background:#f0f0f5}
+.nuR:after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#c4c4c8;font-size:26px}
+.nuR i{flex:none;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-style:normal;font-size:22px}
+.nuR div{min-width:0;padding-right:26px}.nuR b{display:block;font-size:18px;font-weight:600;line-height:1.2}.nuR span{display:block;font-size:14px;font-weight:400;color:#8a8a8e;margin-top:2px}
+.nuAll2{display:block;width:100%;margin-top:22px;padding:17px;border:0;border-radius:16px;background:#fff;color:#0a84ff;font-size:18px;font-weight:600}
+#nuToday{background:#fff;border:0;border-radius:16px;padding:14px;box-shadow:none}
+#nuToday .nuChipR{border:0!important;background:#f2f2f7!important;border-radius:12px!important}
+.nuH{font:600 13px Inter,system-ui,sans-serif;letter-spacing:.05em;color:#6c6c70;text-transform:uppercase;margin:26px 6px 8px}
+
+/* ===== Alt çubuk (düz) ===== */
+@media(max-width:850px){
+#bar{left:0!important;right:0!important;bottom:0!important;border-radius:0!important;border:0!important;border-top:1px solid #d6d6db!important;background:rgba(249,249,249,.95)!important;box-shadow:none!important;padding:8px 4px calc(6px + env(safe-area-inset-bottom,0px))!important}
+#bar button{font-size:10.5px;font-weight:500;color:#8a8a8e;border-radius:0;background:none;min-height:50px}
+#bar button span{filter:none!important;opacity:1!important;display:grid;place-items:center;height:26px;font-size:0}
+#bar button.on{color:#0a84ff;background:none}#bar button.on::after{display:none!important}#bar button.on span{transform:none}
+#nuFab{width:54px;height:54px;background:#0a84ff;color:#fff;font-size:0;box-shadow:0 4px 14px rgba(10,132,255,.4);display:grid;place-items:center;bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+}
+.nuSeg{display:flex;gap:6px;padding:8px}.nuSeg button{flex:1;padding:13px 4px;border:0;border-radius:10px;background:#f2f2f7;color:#111;font-size:16px;font-weight:600}.nuSeg button.on{background:#0a84ff;color:#fff}
+/* ===== Koyu mod ===== */
+html.nuDark,html.nuDark body{background:#101010!important}
+html.nuDark body>*:not(script):not(style):not(link){filter:invert(.93) hue-rotate(180deg)}
+html.nuDark img,html.nuDark video,html.nuDark canvas,html.nuDark iframe,html.nuDark .nuR i{filter:invert(1) hue-rotate(180deg)}
+html.nuDark{color-scheme:dark}
+html.nuDark body>header:not(#x){filter:none}
+
+/* ===== Gezinme: alt çubuk yok, geri düğmesi, logo = ana sayfa ===== */
+#bar{display:none!important}
+#nuFab{bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
+header .logo,header h1{cursor:pointer}
+#nuBack{display:none;flex:none;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-size:24px;font-weight:600;width:40px;height:40px;line-height:1;padding:0;align-items:center;justify-content:center}
+#nuBack.show{display:flex}
+header.hasBack .founder,header.hasBack .subhead{display:none}header.hasBack h1{font-size:16px}header.hasBack{gap:9px}header>div{min-width:0}
+</style>
+
 <script>
 (function(){
 "use strict";
@@ -7360,9 +7407,9 @@ var IC={__fiyat:"💲",__rehber:"🍳",__teklif:"💼",__etkinlik:"📋",__prep:
 var GR=[["Genel",["ogren","corba","mEt","mSebze","mTane","mHamur","mQuiz","mSec","mTuz","video","community"]],["Mutfak & Reçete",["library","pantryFinder","specialCreator","spiceGuide","sauce","recipeManage","standart","production"]],["Planlama & Alışveriş",["menu","shop"]],["Depo & Maliyet",["depo","maliyet","fire","tedarik","gider"]],["Catering & Operasyon",["sevkiyat","takvim","rezerv","qrmenu","musteri","menumuh"]],["Mutfak rehberi",["__rehber"]],["İş araçları",["__fiyat","__teklif","__etkinlik"]],["Uygulama",["__prep","__olcu","__menushop","__install","__share"]],["Hijyen & Yönetim",["safety","skt","numune","bakim","mise","prep","gunluk","vardiya","israf","uretKayit","quality","belge","haftalik","notebook","backup","admin"]]];
 var LBL={__fiyat:["Güncel fiyat listesi","Aralık 2026 yaklaşık fiyatlar, Maliyet'e ekler"],__rehber:["Mutfak rehberi","Yemek kurtarma, sıcaklık, gramaj, saklama, alternatif malzeme"],__teklif:["Teklif hazırlayıcı","Menü ve fiyattan müşteri teklifi"],__etkinlik:["Etkinlik özeti","Menü, toplam malzeme, önceden yapılacaklar"],__prep:["Haftalık hazırlık planı","Gün gün hazırlık, bakliyat ıslatma uyarısı"],__olcu:["Ölçü çevirici","Bardak, kaşık, kişi sayısı"],__menushop:["Menüden alışveriş listesi","Kayıtlı menünün malzemelerini listeye ekler"],__install:["Ana ekrana ekle","Telefonda uygulama gibi açılır"],__share:["Uygulamayı paylaş","Bağlantıyı bir yakınına gönder"],mise:["Mise en Place: vardiya devri","Hazırlık listesi ve vardiyadan vardiyaya not"],prep:["Mise en Place: geriye dönük plan","Servis saatine göre hazırlık süresi"],
  library:["Tarif kütüphanesi","Binlerce tarif, ara ve aç"],pantryFinder:["Elimdekiyle ne pişirsem?","Malzemeni seç, yemek bulalım"],specialCreator:["Özel / doğaçlama yemek","Kendi fikrinle yemek oluştur"],
- ogren:["Yemek yapmayı öğren","Adım adım dersler ve sınav"],mSec:["Ne yesem? (Yemek seçici)","Karar veremiyorsan yardım eder"],shop:["Alışveriş listesi","Malzemeleri toplar"],menu:["Menü planlama","Günlük ve haftalık menü"],
+ ogren:["Yemek yapmayı öğren","Adım adım dersler ve sınav"],corba:["Çorba mantığı","Çorba nasıl yapılır"],mEt:["Et ve tavuk mantığı","Pişirme yöntemleri"],mSebze:["Sebze mantığı","Doğru pişirme"],mTane:["Pilav ve bakliyat mantığı","Su ve süre oranları"],mHamur:["Hamur ve sos mantığı","Temel tarifler"],mQuiz:["Mantık sınavı","Öğrendiklerini dene"],mSec:["Ne yesem? (Yemek seçici)","Karar veremiyorsan yardım eder"],shop:["Alışveriş listesi","Malzemeleri toplar"],menu:["Menü planlama","Günlük ve haftalık menü"],
  video:["Video tarif","Yemeğin videosunu bul"],dashboard:["Ana sayfa",""],depo:["Depo / stok","Giriş, çıkış ve azalan stok"],maliyet:["Maliyet hesabı","Tarif ve menü maliyeti"],safety:["Gıda güvenliği","Sıcaklık ve hijyen kayıtları"],
- recipeManage:["Tarif ekle / yönet","Kendi tariflerin"],mTuz:["Tuz hesaplayıcı","Doğru tuz miktarı"],spiceGuide:["Baharat rehberi","Hangi yemeğe hangi baharat"],notebook:["Şef defteri","Notların"],backup:["Yedekleme","Verilerini yedekle"]};
+ recipeManage:["Reçete ekle / yönet","Kendi reçetelerini ekle ve düzenle"],mTuz:["Tuz hesaplayıcı","Doğru tuz miktarı"],spiceGuide:["Baharat rehberi","Hangi yemeğe hangi baharat"],notebook:["Şef defteri","Notların"],backup:["Yedekleme","Verilerini yedekle"]};
 function label(id){if(LBL[id])return LBL[id][0];var b=navBtn(id);var t=b?b.textContent.replace(/^[^\wÇĞİÖŞÜçğıöşü]+/u,"").trim():id;return (LBL[id]&&LBL[id][0])||t}
 function sub(id){return (LBL[id]&&LBL[id][1])||""}
 function icon(id){return IC[id]||"•"}
@@ -7393,17 +7440,32 @@ function renderHome(){
   d.classList.toggle("nuOn",!old);
   var mode=document.body.dataset.mode||"ev";
   var ev=HOME_EV.filter(function(t){return visible(t[0])});
-  var s='<div class="nuHi">'+greet()+'! 👋</div><div class="nuSub">'+(mode==="pro"?"İş mutfağı":"Bugün ne pişirelim?")+'</div>'
-   +'<button type="button" class="nuMic" id="nuMic"><i>🎤</i><div style="text-align:left">Konuşarak bul<small>“Mercimek çorbası istiyorum” de</small></div></button>'
-   +'<form class="nuAsk" id="nuAsk"><input id="nuQ" type="text" placeholder="Yemek adı ya da bölüm yaz" autocomplete="off" enterkeyhint="search"><button type="submit" aria-label="Ara">🔍</button></form>'
-   +'<div class="nuChips"><button type="button" data-say="mercimek çorbası">Mercimek çorbası</button><button type="button" data-say="alışveriş listem">Alışveriş listem</button><button type="button" data-say="menü planla">Menü planla</button><button type="button" data-say="yemek yapmayı öğrenmek istiyorum">Öğrenmek istiyorum</button></div>'
-   +todayHtml()+'<div class="nuGrid">'+ev.map(function(t){return tileHtml(t)}).join("")+'</div>';
-  if(mode==="pro"){var pr=HOME_PRO.filter(function(t){return visible(t[0])});
-    if(pr.length)s+='<div class="nuH">İş mutfağı</div><div class="nuGrid">'+pr.map(function(t){return tileHtml(t)}).join("")+'</div>'}
-  s+='<div class="nuH">Uygulama</div><div class="nuGrid">'+(isStandalone()?'':tileHtml(["__install","📲","Ana ekrana ekle","Uygulama gibi aç"]))+tileHtml(["__share","📤","Uygulamayı paylaş","Bir yakınına gönder"])+'</div>';
-  s+='<button type="button" class="nuAll" id="nuAll">☰ Tüm bölümleri gör</button><button type="button" class="nuOld" id="nuOld">'+(old?"Yeni ana sayfaya dön":"Eski ana sayfayı göster")+'</button>';
+  var CL=["#0a84ff","#34c759","#ff9f0a","#af52de","#ff453a","#5ac8fa","#30b0c7","#8e8e93"];
+  function row(t,i){return '<button type="button" class="nuR" data-go="'+t[0]+'"><i style="background:'+CL[i%CL.length]+'">'+t[1]+'</i><div><b>'+E(t[2])+'</b>'+(t[3]?'<span>'+E(t[3])+'</span>':'')+'</div></button>'}
+  function grp(cap,arr,off){return arr.length?'<div class="nuCap">'+cap+'</div><div class="nuG">'+arr.map(function(t,i){return row(t,i+(off||0))}).join("")+'</div>':""}
+  var s='<h1 class="nuTitle">Şef Asistanı</h1><div class="nuHello">'+greet()+(mode==="pro"?" · İş mutfağı":"")+'</div>'
+   +'<form class="nuAsk2" id="nuAsk"><input id="nuQ" type="text" placeholder="Ne arıyorsun? Yaz ya da söyle" autocomplete="off" enterkeyhint="search"><button type="button" id="nuMic" aria-label="Konuşarak bul">🎤</button></form>'
+   +'<div class="nuHint">Örnek: “mercimek çorbası”, “alışveriş listem”, “menü planla”</div>'
+   +todayHtml()
+   ;
+  var HG=[["Reçete",["library","recipeManage","specialCreator","video","pantryFinder","mSec"]],
+   ["Yemek yapmayı öğren",["ogren","corba","mEt","mSebze","mTane","mHamur","spiceGuide","sauce","mTuz","mQuiz"]],
+   ["Planla ve alışveriş",["menu","shop","__menushop","__prep"]],
+   ["Mutfak rehberi ve araçlar",["__rehber","__olcu","notebook"]]];
+  if(mode==="pro")HG=HG.concat([["Üretim ve maliyet",["production","standart","maliyet","fire","__fiyat","__teklif","__etkinlik"]],
+   ["Depo ve tedarik",["depo","tedarik","gider","skt"]],
+   ["Catering",["sevkiyat","takvim","rezerv","qrmenu","musteri","menumuh"]],
+   ["Hijyen ve günlük işler",["safety","gunluk","mise","prep","vardiya","israf","uretKayit","quality","numune","bakim","belge","haftalik"]]]);
+  HG.forEach(function(g,gi){
+    var arr=g[1].filter(visible).map(function(id){return [id,icon(id),label(id),sub(id)]});
+    s+=grp(g[0],arr,gi*2);
+  });
+  var th=themePref();s+='<div class="nuCap">Görünüm</div><div class="nuG"><div class="nuSeg" id="nuTh">'+[["light","☀️ Açık"],["dark","🌙 Koyu"],["auto","Otomatik"]].map(function(x){return '<button type="button" data-th="'+x[0]+'" class="'+(th===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></div>';
+  s+=grp("Uygulama",(isStandalone()?[]:[["__install","📲","Ana ekrana ekle","Uygulama gibi aç"]]).concat([["__share","📤","Uygulamayı paylaş","Bir yakınına gönder"]]).concat(["backup","community","admin"].filter(visible).map(function(id){return [id,icon(id),label(id),sub(id)]})),5);
+  s+='<button type="button" class="nuAll2" id="nuAll">Tüm bölümleri gör</button><button type="button" class="nuOld" id="nuOld">'+(old?"Yeni ana sayfaya dön":"Eski ana sayfayı göster")+'</button>';
   h.innerHTML=s;
   h.onclick=function(e){
+    var tb=e.target.closest("[data-th]");if(tb){try{localStorage.setItem("sefTheme",tb.dataset.th)}catch(x){}applyTheme();renderHome();return}
     var rb=e.target.closest("[data-rid]");if(rb){go("library");showRecipe(rb.dataset.rid);return}
     var g=e.target.closest("[data-go]");if(g){openTab(g.dataset.go);return}
     var c=e.target.closest("[data-say]");if(c){command(c.dataset.say);return}
@@ -7775,6 +7837,38 @@ function voiceClose(silent){
 window.nuVoiceOpen=voiceOpen;
 
 /* ---------- Başlat ---------- */
+
+/* ---------- Görünüm (açık / koyu / otomatik) ---------- */
+function themePref(){try{return localStorage.getItem("sefTheme")||"light"}catch(e){return"light"}}
+function applyTheme(){var t=themePref(),dark=t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("nuDark",dark)}
+try{if(window.matchMedia)matchMedia("(prefers-color-scheme: dark)").addEventListener("change",applyTheme)}catch(e){}
+/* ---------- Alt çubuk: ince simgeler ---------- */
+function mountBar(){
+  var bar=document.getElementById("bar");if(!bar)return;
+  var P={dashboard:'<path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/>',library:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5M9 7h7"/>',production:'<path d="M3.5 8 12 3.5 20.5 8v8.5L12 21l-8.5-4.5z"/><path d="M3.5 8 12 12.5 20.5 8M12 12.5V21"/>',menu:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',more:'<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'};
+  function svg(k){return '<svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+P[k]+'</svg>'}
+  function paint(){[].forEach.call(bar.children,function(b){var k=b.dataset.k,sp=b.querySelector("span");if(sp&&P[k]&&sp.dataset.nu!==k){sp.innerHTML=svg(k);sp.dataset.nu=k}})}
+  paint();new MutationObserver(paint).observe(bar,{childList:true,subtree:true});
+  var f=document.getElementById("nuFab");if(f)f.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>';
+}
+
+
+/* ---------- Geri düğmesi + logo ile ana sayfa ---------- */
+function mountNav(){
+  var h=document.querySelector("header");if(!h||document.getElementById("nuBack"))return;
+  var b=document.createElement("button");b.id="nuBack";b.type="button";b.setAttribute("aria-label","Geri");b.textContent="‹";h.insertBefore(b,h.firstChild);
+  function active(){var a=document.querySelector(".tab.active");return a?a.id:"dashboard"}
+  function rdOpen(){var r=document.getElementById("recipeDetail");return r&&r.classList.contains("open")}
+  function upd(){var sh=active()!=="dashboard"&&!rdOpen();b.classList.toggle("show",sh);h.classList.toggle("hasBack",sh)}
+  new MutationObserver(upd).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"]});upd();
+  b.addEventListener("click",function(){
+    var st=history.state;
+    if(history.length>1&&st&&(st.o||(st.t&&st.t!=="dashboard"))){history.back()}else{try{go("dashboard")}catch(e){}}
+    setTimeout(upd,200)});
+  function home(){var r=document.getElementById("recipeDetail");if(r)r.classList.remove("open");try{go("dashboard")}catch(e){}window.scrollTo(0,0)}
+  [].forEach.call(h.querySelectorAll(".logo,h1"),function(x){x.addEventListener("click",home)});
+}
+
 function mountFab(){
   if($("nuFab"))return;
   var b=document.createElement("button");b.type="button";b.id="nuFab";b.setAttribute("aria-label","Sesle ara");b.textContent="🎤";b.onclick=voiceOpen;document.body.appendChild(b);
@@ -7783,12 +7877,14 @@ function rebuildMore(){
   var bar=$("bar");if(!bar)return;var m=bar.querySelector('[data-k="more"]');if(m)m.onclick=openSheet;
 }
 function init(){
-  mountFab();rebuildMore();renderHome();
+  applyTheme();mountNav();mountFab();mountBar();rebuildMore();renderHome();
+  [1500,4000,8000].forEach(function(ms){setTimeout(function(){var q=document.getElementById("nuQ");if(q&&(q.value||document.activeElement===q))return;if(!document.getElementById("nuToday")&&todayMenu())renderHome()},ms)});
   new MutationObserver(function(){renderHome()}).observe(document.body,{attributes:true,attributeFilter:["data-mode"]});
   var s=$("sheet");if(s)s.addEventListener("click",function(e){if(e.target===s)closeSheetNu()});
 }
 if(document.readyState==="complete")setTimeout(init,50);else window.addEventListener("load",function(){setTimeout(init,150)});
 })();
 </script>
+
 
 </body></html>
