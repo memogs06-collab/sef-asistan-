@@ -8143,7 +8143,9 @@ function init(){
   new MutationObserver(function(){renderHome()}).observe(document.body,{attributes:true,attributeFilter:["data-mode"]});
   var s=$("sheet");if(s)s.addEventListener("click",function(e){if(e.target===s)closeSheetNu()});
 }
-if(document.readyState==="complete")setTimeout(init,50);else window.addEventListener("load",function(){setTimeout(init,150)});
+var __done=0;function initOnce(){if(__done)return;__done=1;init()}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(initOnce,0)});else setTimeout(initOnce,0);
+window.addEventListener("load",function(){setTimeout(function(){__done=0;initOnce()},150)});
 })();
 </script>
 
