@@ -7290,7 +7290,7 @@ html body #bar button span{font-size:27px}
 .nuT.w i{margin:0;flex:none}
 .nuAll{width:100%;margin-top:16px;border:2px dashed #cdb98f;background:transparent;color:#6a4a14;border-radius:18px;padding:16px;font-size:17px;font-weight:800;cursor:pointer}
 .nuOld{display:block;margin:14px auto 0;border:0;background:transparent;color:#8a8070;text-decoration:underline;font-size:14px}
-#dashboard.nuOn>*:not(.nuHome){display:none!important}
+#dashboard>*:not(.nuHome){display:none!important}
 /* Daha Fazla menüsü */
 #sheet .in.nuIn{max-height:90vh;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .nuSheetTop{position:sticky;top:0;background:inherit;z-index:2;padding:4px 0 8px}
@@ -7372,18 +7372,279 @@ html body{background:#f2f2f7;color:#111}
 #nuFab{width:54px;height:54px;background:#0a84ff;color:#fff;font-size:0;box-shadow:0 4px 14px rgba(10,132,255,.4);display:grid;place-items:center;bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 }
 .nuSeg{display:flex;gap:6px;padding:8px}.nuSeg button{flex:1;padding:13px 4px;border:0;border-radius:10px;background:#f2f2f7;color:#111;font-size:16px;font-weight:600}.nuSeg button.on{background:#0a84ff;color:#fff}
-/* ===== Koyu mod ===== */
-html.nuDark,html.nuDark body{background:#101010!important}
-html.nuDark body>*:not(script):not(style):not(link){filter:invert(.93) hue-rotate(180deg)}
-html.nuDark img,html.nuDark video,html.nuDark canvas,html.nuDark iframe,html.nuDark .nuR i{filter:invert(1) hue-rotate(180deg)}
-html.nuDark{color-scheme:dark}
-html.nuDark body>header:not(#x){filter:none}
+/* ===== Koyu mod (gerçek tema) ===== */
+html.nuDark{color-scheme:dark;--bg:#101012;--paper:#1c1c1f;--ink:#ececf1;--muted:#a0a0aa;--line:#34343a;--shadow:none}
+html.nuDark,html.nuDark body{background:#101012!important;color:#ececf1}
+html.nuDark nav,
+html.nuDark nav button,
+html.nuDark .hero,
+html.nuDark .card,
+html.nuDark input,
+html.nuDark select,
+html.nuDark textarea,
+html.nuDark .btn.light,
+html.nuDark .pill,
+html.nuDark .note,
+html.nuDark .note.warn,
+html.nuDark .note.ok,
+html.nuDark .result,
+html.nuDark .recipe,
+html.nuDark .chip,
+html.nuDark .logo,
+html.nuDark .tile,
+html.nuDark .tile i,
+html.nuDark #bar,
+html.nuDark #sheet .in,
+html.nuDark .recipe .ri,
+html.nuDark .recipe .chip,
+html.nuDark .recipe .chip.id,
+html.nuDark #recipeDetail,
+html.nuDark #recipeDetail .metric,
+html.nuDark .tw th,
+html.nuDark .tw tbody tr:nth-child(2n),
+html.nuDark .acc,
+html.nuDark .acc > summary::after,
+html.nuDark .acc[open] > summary,
+html.nuDark .ffchips button,
+html.nuDark .ffhead i,
+html.nuDark .ffpor,
+html.nuDark .ffstep button,
+html.nuDark .ffopts button,
+html.nuDark .stseg,
+html.nuDark .stg,
+html.nuDark .stgh i,
+html.nuDark .c3,
+html.nuDark .c4,
+html.nuDark .c5,
+html.nuDark .c6,
+html.nuDark .c8,
+html.nuDark .c9,
+html.nuDark .c12,
+html.nuDark .stt td:first-child,
+html.nuDark .stt th:first-child,
+html.nuDark .stt tr:nth-child(2n) td,
+html.nuDark .stt tr:nth-child(2n) td:first-child,
+html.nuDark .ssc,
+html.nuDark .stnotes,
+html.nuDark #sBtn,
+html.nuDark .sbar,
+html.nuDark #sOv,
+html.nuDark #sOv .top,
+html.nuDark #sOv .x,
+html.nuDark .sr,
+html.nuDark .sr em,
+html.nuDark .stseg2 button,
+html.nuDark .stbt button,
+html.nuDark #stEd .in,
+html.nuDark .shrow button,
+html.nuDark .fil,
+html.nuDark .fir.on,
+html.nuDark .fir .dx,
+html.nuDark #kBtn,
+html.nuDark .alg,
+html.nuDark .tmb,
+html.nuDark .tm button,
+html.nuDark #recipeDetail.open,
+html.nuDark #recipeDetail.open .rcbar,
+html.nuDark .qchip,
+html.nuDark .fib .dx,
+html.nuDark .ffopts button.add,
+html.nuDark .ffpor,
+html.nuDark .metric,
+html.nuDark #authOv .box,
+html.nuDark #authOv .atabs button,
+html.nuDark #authOv .amsg.err,
+html.nuDark #authOv .amsg.ok,
+html.nuDark #authBar,
+html.nuDark #authBar .mini,
+html.nuDark #ogren .ogbar,
+html.nuDark .tile i,
+html.nuDark .recipe .ri,
+html.nuDark .ffhead i,
+html.nuDark .acc[open] > summary,
+html.nuDark .stbt button,
+html.nuDark .qchip,
+html.nuDark .stt tr:nth-child(2n) td:first-child,
+html.nuDark .fir.on,
+html.nuDark #recipeDetail .metric,
+html.nuDark .ffpor,
+html.nuDark .tmb,
+html.nuDark .tw th,
+html.nuDark table:not(.stt) tbody tr:nth-child(2n),
+html.nuDark table:not(.stt) thead th,
+html.nuDark header .logo,
+html.nuDark .logo,
+html.nuDark #kBtn,
+html.nuDark #sBtn,
+html.nuDark #menuBtn,
+html.nuDark #kBtn:hover,
+html.nuDark #sBtn:hover,
+html.nuDark #menuBtn:hover,
+html.nuDark nav button:hover,
+html.nuDark nav button.active,
+html.nuDark #quickTiles .tile,
+html.nuDark #ogren .ogStage,
+html.nuDark #ogren .ogCtl button,
+html.nuDark #ogren .ogDots i,
+html.nuDark #ogren details.ogTxt,
+html.nuDark .mxSw button,
+html.nuDark #ogX .mxCard[open] > summary,
+html.nuDark #ogX .mxEx,
+html.nuDark #ogX .mxBad,
+html.nuDark #ogX .mxChips button,
+html.nuDark #ogX .mxChips button.on,
+html.nuDark #ogX .mxOpt,
+html.nuDark #ogX .mxOpt.ok,
+html.nuDark #ogX .mxOpt.bad,
+html.nuDark .tkChip,
+html.nuDark #aClose,
+html.nuDark #pBtn,
+html.nuDark #pMenu,
+html.nuDark #pMenu button:hover,
+html.nuDark #pMenu button:active,
+html.nuDark #sefSh .shb,
+html.nuDark #sefSh .shx,
+html.nuDark .mopt,
+html.nuDark .mopt.on,
+html.nuDark #modeNote,
+html.nuDark #ckNote,
+html.nuDark .ckStep,
+html.nuDark .ckNav button,
+html.nuDark .ckVoice button,
+html.nuDark .ckTm button,
+html.nuDark .ckAct div,
+html.nuDark .ckAct div.done,
+html.nuDark .ckIng,
+html.nuDark .lbCtl,
+html.nuDark .lbOne,
+html.nuDark .lbOne .al,
+html.nuDark .lbOne .al.no,
+html.nuDark #rcImg img,
+html.nuDark html body{background:#1c1c1f!important;border-color:#34343a}
+html.nuDark nav button,
+html.nuDark .stat,
+html.nuDark label,
+html.nuDark input,
+html.nuDark select,
+html.nuDark textarea,
+html.nuDark .btn.light,
+html.nuDark .pill,
+html.nuDark .big,
+html.nuDark .chip,
+html.nuDark .compact-tools summary,
+html.nuDark .tile,
+html.nuDark #bar button.on,
+html.nuDark .recipe .rb b,
+html.nuDark .recipe .chip,
+html.nuDark #recipeDetail > h3,
+html.nuDark #recipeDetail > h4,
+html.nuDark .acc > summary,
+html.nuDark .ffchips button,
+html.nuDark .ffstep button,
+html.nuDark .ffstep span,
+html.nuDark .ffrow .t,
+html.nuDark .ffrow .t em,
+html.nuDark .ffopts button,
+html.nuDark #ffBody h4,
+html.nuDark .stctl input,
+html.nuDark .stmain,
+html.nuDark .c3,
+html.nuDark .c4,
+html.nuDark .c5,
+html.nuDark .c9,
+html.nuDark .c12,
+html.nuDark .stt td:first-child,
+html.nuDark .stt th:first-child,
+html.nuDark .stt td.n,
+html.nuDark .ssc h4,
+html.nuDark .ssc .l,
+html.nuDark .sr em,
+html.nuDark .stseg2 button,
+html.nuDark .stbt button,
+html.nuDark .shrow button,
+html.nuDark .shi b,
+html.nuDark #shOut h4,
+html.nuDark .fib b,
+html.nuDark .fib.big b,
+html.nuDark .fir b,
+html.nuDark .fir .dx,
+html.nuDark .alg,
+html.nuDark .tmb,
+html.nuDark .rcbar span,
+html.nuDark .qchip,
+html.nuDark .fib .dx,
+html.nuDark .ffopts button.add,
+html.nuDark #authOv h2,
+html.nuDark #authOv .atabs button,
+html.nuDark #authOv .amsg.err,
+html.nuDark #authOv .amsg.ok,
+html.nuDark #authBar .mini,
+html.nuDark #authBar .sync.err,
+html.nuDark .tgrp,
+html.nuDark .stseg button,
+html.nuDark .ffrow .t em,
+html.nuDark .fib.big b,
+html.nuDark .shi b,
+html.nuDark .ssc .l,
+html.nuDark .ffopts button.add,
+html.nuDark #recipeDetail .ra .btn:first-child,
+html.nuDark .ffopts button.on,
+html.nuDark table:not(.stt) thead th,
+html.nuDark nav button.active,
+html.nuDark .qth,
+html.nuDark #ogren .ogCap b,
+html.nuDark #ogren .ogCap div,
+html.nuDark #ogren .ogCtl button,
+html.nuDark #ogren details.ogTxt > summary,
+html.nuDark .mxSw button,
+html.nuDark #ogX .mxCard > summary,
+html.nuDark #ogX .mxRule,
+html.nuDark #ogX .mxChips button,
+html.nuDark #ogX .mxChips button.on,
+html.nuDark #ogX .mxT b,
+html.nuDark #ogX .mxOpt,
+html.nuDark .tkL,
+html.nuDark .tkChip,
+html.nuDark #aClose,
+html.nuDark #pMenu .hd,
+html.nuDark #sefSh h3,
+html.nuDark .mopt,
+html.nuDark #modeNote,
+html.nuDark #ckNote summary,
+html.nuDark .ckStep .k,
+html.nuDark .ckStep p,
+html.nuDark .ckNav button,
+html.nuDark .ckVoice button,
+html.nuDark .ckVoice label,
+html.nuDark .ckTm button,
+html.nuDark .ckAct div.done,
+html.nuDark .ckIng summary,
+html.nuDark .lbCtl label,
+html.nuDark .lbOne .mc,
+html.nuDark #rcImg .rcCap a,
+html.nuDark html body{color:#ececf1!important}
+html.nuDark input::placeholder,html.nuDark textarea::placeholder{color:#8a8a93!important}
+html.nuDark .muted,html.nuDark .small{color:#a0a0aa!important}
+
+html.nuDark .nuTitle,html.nuDark .nuR,html.nuDark .nuSeg button{color:#f2f2f7!important}
+html.nuDark .nuHello,html.nuDark .nuCap,html.nuDark .nuH{color:#a0a0aa!important}
+html.nuDark .nuHint,html.nuDark .nuR span,html.nuDark .nuNone{color:#8a8a93!important}
+html.nuDark .nuAsk2{background:#26262b!important}html.nuDark .nuAsk2 input{color:#f2f2f7!important}
+html.nuDark .nuG,html.nuDark .nuR,html.nuDark #nuToday,html.nuDark .nuAll2,html.nuDark .nuRes,html.nuDark .nuMenuRow,html.nuDark .nuL button{background:#1c1c1f!important;color:#f2f2f7}
+html.nuDark .nuR:active{background:#2a2a30!important}
+html.nuDark .nuR+.nuR:before,html.nuDark .nuR{border-color:#34343a!important}
+html.nuDark #nuToday .nuChipR{background:#26262b!important;color:#f2f2f7!important}
+html.nuDark .nuSeg button{background:#26262b!important}html.nuDark .nuSeg button.on{background:#0a84ff!important;color:#fff!important}
+html.nuDark .nuModal .bx{background:#1c1c1f!important}html.nuDark .nuModal h3,html.nuDark .nuModal p,html.nuDark .nuModal label,html.nuDark .nuRes .big,html.nuDark .nuRes .sm,html.nuDark .nuMenuRow small,html.nuDark .nuL button small{color:#ececf1!important}
+html.nuDark .nuModal input,html.nuDark .nuModal select,html.nuDark .nuModal .bt.l,html.nuDark .nuModal .tabs button{background:#26262b!important;color:#f2f2f7!important}
+html.nuDark #sheet .in{background:#1c1c1f!important}
+html.nuDark .nuAll2{color:#4da3ff!important}html.nuDark .nuOld{color:#8a8a93!important}
 
 /* ===== Gezinme: alt çubuk yok, geri düğmesi, logo = ana sayfa ===== */
 #bar{display:none!important}
 #nuFab{bottom:calc(20px + env(safe-area-inset-bottom,0px))!important}
 header .logo,header h1{cursor:pointer}
-#nuBack{display:none;flex:none;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font-size:24px;font-weight:600;width:40px;height:40px;line-height:1;padding:0;align-items:center;justify-content:center}
+#nuBack{display:none;flex:none;border:0;border-radius:12px;background:rgba(255,255,255,.16)!important;color:#fff!important;font-size:24px;font-weight:600;width:40px;height:40px;line-height:1;padding:0;align-items:center;justify-content:center}
 #nuBack.show{display:flex}
 header.hasBack .founder,header.hasBack .subhead{display:none}header.hasBack h1{font-size:16px}header.hasBack{gap:9px}header>div{min-width:0}
 </style>
@@ -7436,8 +7697,8 @@ function todayHtml(){var m=todayMenu();if(!m){var sh=soakHint();return sh?'<div 
 function renderHome(){
   var d=$("dashboard");if(!d)return;
   var h=d.querySelector(".nuHome");if(!h){h=document.createElement("div");h.className="nuHome";d.insertBefore(h,d.firstChild)}
-  var old=false;try{old=localStorage.getItem("sefOldHome")==="1"}catch(e){}
-  d.classList.toggle("nuOn",!old);
+  var old=false;try{localStorage.removeItem("sefOldHome")}catch(e){}
+  d.classList.add("nuOn");
   var mode=document.body.dataset.mode||"ev";
   var ev=HOME_EV.filter(function(t){return visible(t[0])});
   var CL=["#0a84ff","#34c759","#ff9f0a","#af52de","#ff453a","#5ac8fa","#30b0c7","#8e8e93"];
@@ -7462,7 +7723,7 @@ function renderHome(){
   });
   var th=themePref();s+='<div class="nuCap">Görünüm</div><div class="nuG"><div class="nuSeg" id="nuTh">'+[["light","☀️ Açık"],["dark","🌙 Koyu"],["auto","Otomatik"]].map(function(x){return '<button type="button" data-th="'+x[0]+'" class="'+(th===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></div>';
   s+=grp("Uygulama",(isStandalone()?[]:[["__install","📲","Ana ekrana ekle","Uygulama gibi aç"]]).concat([["__share","📤","Uygulamayı paylaş","Bir yakınına gönder"]]).concat(["backup","community","admin"].filter(visible).map(function(id){return [id,icon(id),label(id),sub(id)]})),5);
-  s+='<button type="button" class="nuAll2" id="nuAll">Tüm bölümleri gör</button><button type="button" class="nuOld" id="nuOld">'+(old?"Yeni ana sayfaya dön":"Eski ana sayfayı göster")+'</button>';
+  s+='<button type="button" class="nuAll2" id="nuAll">Tüm bölümleri gör</button>';
   h.innerHTML=s;
   h.onclick=function(e){
     var tb=e.target.closest("[data-th]");if(tb){try{localStorage.setItem("sefTheme",tb.dataset.th)}catch(x){}applyTheme();renderHome();return}
@@ -7886,8 +8147,8 @@ if(document.readyState==="complete")setTimeout(init,50);else window.addEventList
 })();
 </script>
 
-
 <script>(function(){document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#libMore");if(!b)return;e.preventDefault();window.__libN=(window.__libN||60)+60;var y=window.scrollY;try{renderLibrary()}catch(x){}window.scrollTo(0,y)});
 try{var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting&&x.target.id==="libMore"&&!window.__libBusy){window.__libBusy=1;setTimeout(function(){window.__libBusy=0},400);x.target.click()}})},{rootMargin:"600px"});
 new MutationObserver(function(){var m=document.getElementById("libMore");if(m&&m.dataset.io!=="1"){m.dataset.io="1";io.observe(m)}}).observe(document.getElementById("recipeCards")||document.body,{childList:true})}catch(e){}})()</script>
+
 </body></html>
