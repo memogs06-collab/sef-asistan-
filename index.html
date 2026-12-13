@@ -2633,9 +2633,9 @@ function saveQuality(){let x={dish:$("qualityDish").value,portions:$("qualityPor
 function renderQuality(){let a=JSON.parse(localStorage.getItem(STORAGE+"_quality")||"[]");$("qualityHistory").innerHTML=a.map(x=>`<div class="result"><b>${esc(x.dish)}</b> · ${esc(x.portions)} porsiyon<div class="small">${esc(x.date)}</div><div class="small">Tuz ${esc(x.salt)}/5 · Kıvam ${esc(x.texture)}/5 · Lezzet ${esc(x.taste)}/5 · Görünüş ${esc(x.look)}/5</div><p>${esc(x.note)}</p></div>`).join("")||"Henüz değerlendirme yok."}
 function saveNote(){let title=$("noteTitle").value.trim(),body=$("noteBody").value.trim();if(!title||!body){alert("Başlık ve not gerekli.");return}let a=JSON.parse(localStorage.getItem(STORAGE+"_notes")||"[]");a.unshift({title,body,date:new Date().toLocaleString("tr-TR")});localStorage.setItem(STORAGE+"_notes",JSON.stringify(a));$("noteTitle").value="";$("noteBody").value="";renderNotes()}
 function renderNotes(){let a=JSON.parse(localStorage.getItem(STORAGE+"_notes")||"[]");$("notes").innerHTML=a.map(x=>`<div class="result"><b>${esc(x.title)}</b><div class="small">${esc(x.date)}</div><p>${esc(x.body)}</p></div>`).join("")||"Henüz not yok."}
-function exportData(){let data={app:"Profesyonel Şef Asistanı",version:1,exportedAt:new Date().toISOString(),recipes:localStorage.getItem(STORAGE+"_recipes"),menus:localStorage.getItem(STORAGE+"_menus"),weekMenus:localStorage.getItem(STORAGE+"_weekMenus"),notes:localStorage.getItem(STORAGE+"_notes"),quality:localStorage.getItem(STORAGE+"_quality"),sef:{std:localStorage.getItem("sefStdRows"),shop:localStorage.getItem("sefShop"),rnotes:localStorage.getItem("sefRecNotes"),fav:localStorage.getItem("sefFav"),fire:localStorage.getItem("sefFire"),yld:localStorage.getItem("sefYield"),rf:localStorage.getItem("sefRecFav"),rc:localStorage.getItem("sefRecent"),depo:localStorage.getItem("sefDepo"),fiyat:localStorage.getItem("sefFiyat"),gorev:localStorage.getItem("sefGorev"),skt:localStorage.getItem("sefSkt"),uret:localStorage.getItem("sefUretim"),ted:localStorage.getItem("sefTed"),mus:localStorage.getItem("sefMus"),sip:localStorage.getItem("sefSip"),etk:localStorage.getItem("sefEtk"),rez:localStorage.getItem("sefRez"),tuk:localStorage.getItem("sefTuk"),mise:localStorage.getItem("sefMise"),dev:localStorage.getItem("sefDevir"),isr:localStorage.getItem("sefIsraf"),mm:localStorage.getItem("sefMenuMuh"),qrm:localStorage.getItem("sefQrm"),doc:localStorage.getItem("sefDoc"),vard:localStorage.getItem("sefVard"),num:localStorage.getItem("sefNum"),bak:localStorage.getItem("sefBakim"),bel:localStorage.getItem("sefBelge"),gid:localStorage.getItem("sefGider"),bor:localStorage.getItem("sefBorc")}};download("profesyonel-sef-asistani-yedek.json",JSON.stringify(data,null,2),"application/json");$("backupMsg").textContent="Yedek dosyası indirildi."}
+function exportData(){let data={app:"Profesyonel Şef Asistanı",version:1,exportedAt:new Date().toISOString(),recipes:localStorage.getItem(STORAGE+"_recipes"),menus:localStorage.getItem(STORAGE+"_menus"),weekMenus:localStorage.getItem(STORAGE+"_weekMenus"),notes:localStorage.getItem(STORAGE+"_notes"),quality:localStorage.getItem(STORAGE+"_quality"),sef:{std:localStorage.getItem("sefStdRows"),shop:localStorage.getItem("sefShop"),enj:localStorage.getItem("sefEnerji"),fek:localStorage.getItem("sefFiyatEk"),rnotes:localStorage.getItem("sefRecNotes"),fav:localStorage.getItem("sefFav"),fire:localStorage.getItem("sefFire"),yld:localStorage.getItem("sefYield"),rf:localStorage.getItem("sefRecFav"),rc:localStorage.getItem("sefRecent"),depo:localStorage.getItem("sefDepo"),fiyat:localStorage.getItem("sefFiyat"),gorev:localStorage.getItem("sefGorev"),skt:localStorage.getItem("sefSkt"),uret:localStorage.getItem("sefUretim"),ted:localStorage.getItem("sefTed"),mus:localStorage.getItem("sefMus"),sip:localStorage.getItem("sefSip"),etk:localStorage.getItem("sefEtk"),rez:localStorage.getItem("sefRez"),tuk:localStorage.getItem("sefTuk"),mise:localStorage.getItem("sefMise"),dev:localStorage.getItem("sefDevir"),isr:localStorage.getItem("sefIsraf"),mm:localStorage.getItem("sefMenuMuh"),qrm:localStorage.getItem("sefQrm"),doc:localStorage.getItem("sefDoc"),vard:localStorage.getItem("sefVard"),num:localStorage.getItem("sefNum"),bak:localStorage.getItem("sefBakim"),bel:localStorage.getItem("sefBelge"),gid:localStorage.getItem("sefGider"),bor:localStorage.getItem("sefBorc")}};download("profesyonel-sef-asistani-yedek.json",JSON.stringify(data,null,2),"application/json");$("backupMsg").textContent="Yedek dosyası indirildi."}
 function download(name,content,type){let blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function importData(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(d.app!=="Profesyonel Şef Asistanı")throw Error("Dosya uygulama yedeği değil.");for(let k of ["recipes","menus","weekMenus","notes","quality"])if(d[k]!==null&&d[k]!==undefined)localStorage.setItem(STORAGE+"_"+k,d[k]);let rl=false;if(d.sef){const M={std:"sefStdRows",shop:"sefShop",rnotes:"sefRecNotes",fav:"sefFav",fire:"sefFire",yld:"sefYield",rf:"sefRecFav",rc:"sefRecent",depo:"sefDepo",fiyat:"sefFiyat",gorev:"sefGorev",skt:"sefSkt",uret:"sefUretim",ted:"sefTed",mus:"sefMus",sip:"sefSip",etk:"sefEtk",rez:"sefRez",tuk:"sefTuk",mise:"sefMise",dev:"sefDevir",isr:"sefIsraf",mm:"sefMenuMuh",qrm:"sefQrm",doc:"sefDoc",vard:"sefVard",num:"sefNum",bak:"sefBakim",bel:"sefBelge",gid:"sefGider",bor:"sefBorc"};for(const k in M)if(d.sef[k]!==null&&d.sef[k]!==undefined){localStorage.setItem(M[k],d.sef[k]);rl=true}}custom=JSON.parse(localStorage.getItem(STORAGE+"_recipes")||"[]");recipes=[...builtInRecipes,...custom,...remoteList()];initCats();renderLibrary();renderCustomRecipeManager();fillProd();initMenuSelectors();showMenus();showWeekMenus();renderNotes();renderQuality();$("backupMsg").textContent=rl?"Yedek geri yüklendi. Sayfa yenileniyor…":"Yedek başarıyla geri yüklendi.";if(rl)setTimeout(function(){location.reload()},900)}catch(err){$("backupMsg").textContent="Yükleme başarısız: "+err.message}};rd.readAsText(f)}
+function importData(e){let f=e.target.files[0];if(!f)return;let rd=new FileReader();rd.onload=()=>{try{let d=JSON.parse(rd.result);if(d.app!=="Profesyonel Şef Asistanı")throw Error("Dosya uygulama yedeği değil.");for(let k of ["recipes","menus","weekMenus","notes","quality"])if(d[k]!==null&&d[k]!==undefined)localStorage.setItem(STORAGE+"_"+k,d[k]);let rl=false;if(d.sef){const M={std:"sefStdRows",shop:"sefShop",enj:"sefEnerji",fek:"sefFiyatEk",rnotes:"sefRecNotes",fav:"sefFav",fire:"sefFire",yld:"sefYield",rf:"sefRecFav",rc:"sefRecent",depo:"sefDepo",fiyat:"sefFiyat",gorev:"sefGorev",skt:"sefSkt",uret:"sefUretim",ted:"sefTed",mus:"sefMus",sip:"sefSip",etk:"sefEtk",rez:"sefRez",tuk:"sefTuk",mise:"sefMise",dev:"sefDevir",isr:"sefIsraf",mm:"sefMenuMuh",qrm:"sefQrm",doc:"sefDoc",vard:"sefVard",num:"sefNum",bak:"sefBakim",bel:"sefBelge",gid:"sefGider",bor:"sefBorc"};for(const k in M)if(d.sef[k]!==null&&d.sef[k]!==undefined){localStorage.setItem(M[k],d.sef[k]);rl=true}}custom=JSON.parse(localStorage.getItem(STORAGE+"_recipes")||"[]");recipes=[...builtInRecipes,...custom,...remoteList()];initCats();renderLibrary();renderCustomRecipeManager();fillProd();initMenuSelectors();showMenus();showWeekMenus();renderNotes();renderQuality();$("backupMsg").textContent=rl?"Yedek geri yüklendi. Sayfa yenileniyor…":"Yedek başarıyla geri yüklendi.";if(rl)setTimeout(function(){location.reload()},900)}catch(err){$("backupMsg").textContent="Yükleme başarısız: "+err.message}};rd.readAsText(f)}
 function recipeKey(v){return String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("tr-TR").replace(/ı/g,"i").replace(/[^a-z0-9]+/g," ").trim()}
 function exportRecipePackage(){const data={app:"Profesyonel Şef Asistanı",type:"recipe-package",schemaVersion:1,createdAt:new Date().toISOString(),recipes:custom};download("sef-asistani-recete-paketi.json",JSON.stringify(data,null,2),"application/json");$("recipePackageMsg").textContent=custom.length+" özel reçete pakete aktarıldı."}
 function importRecipePackage(e){const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);const incoming=Array.isArray(d)?d:(d.recipes||d.items);if(!Array.isArray(incoming))throw Error("JSON içinde recipes dizisi bulunamadı.");const existingIds=new Set(custom.map(x=>String(x.id||"")));const existingNames=new Set(recipes.flatMap(x=>[x.name,...(x.aliases||[])]).map(recipeKey));let added=0,skipped=0;const clean=[];for(const raw of incoming){if(!raw||typeof raw.name!=="string"||!raw.name.trim()||!Array.isArray(raw.ingredients)||!raw.ingredients.length){skipped++;continue;}const nameKey=recipeKey(raw.name),aliasKeys=(raw.aliases||[]).map(recipeKey);if(existingIds.has(String(raw.id||""))||existingNames.has(nameKey)||aliasKeys.some(k=>existingNames.has(k))){skipped++;continue;}const r={...raw,id:String(raw.id||("IMP-"+Date.now()+"-"+(added+1))),aliases:Array.isArray(raw.aliases)?raw.aliases:[],base:Number(raw.base)||1,method:String(raw.method||""),tips:String(raw.tips||""),allergens:Array.isArray(raw.allergens)?raw.allergens:[]};if(!r.method.trim()){skipped++;continue;}clean.push(r);existingIds.add(r.id);[r.name,...r.aliases].forEach(n=>existingNames.add(recipeKey(n)));added++;}custom.push(...clean);localStorage.setItem(STORAGE+"_recipes",JSON.stringify(custom));recipes=[...builtInRecipes,...custom,...remoteList()];initCats();renderLibrary();renderCustomRecipeManager();fillProd();initMenuSelectors();if($("dashRecipes"))$("dashRecipes").textContent=recipes.length;$("recipePackageMsg").textContent="Aktarım tamamlandı: "+added+" yeni reçete eklendi, "+skipped+" kayıt eksik veya mükerrer olduğu için atlandı. Toplam kütüphane: "+recipes.length+".";}catch(err){$("recipePackageMsg").textContent="Paket okunamadı: "+err.message;}e.target.value="";};rd.readAsText(f,"UTF-8")}
@@ -6809,6 +6809,7 @@ function add(){var h=document.getElementById("adminBody");if(!h||document.getEle
 new MutationObserver(add).observe(document.body,{childList:true,subtree:true});
 })()</script>
 <style id="ckCss">
+#ckCost,#ckNote{margin:10px 0}#ckCost summary{font-weight:800;font-size:16px;padding:10px 0}
 #ckBar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
 #ckBar .btn{flex:1 1 150px}
 #ckNote{margin:8px 0 12px;border:1px solid #e3e7ec;border-radius:14px;background:#fff;padding:10px 12px}
@@ -7058,19 +7059,83 @@ function cardOpen(id){
   },"image/png");
 }
 
+
+/* ---------- Tarif içi maliyet (ev ve iş modunda çalışır) ---------- */
+var ENJ_DEF={su:65.7,gaz:17.44,tup:1900,tupkg:12,elk:3.238,odun:0,kw:2.5,ocak:1,sure:45,ekSu:3};
+function nkc(s){return String(s||"").toLocaleLowerCase("tr").replace(/\(.*?\)/g," ").replace(/[ıİ]/g,"i").replace(/[ğ]/g,"g").replace(/[ü]/g,"u").replace(/[ş]/g,"s").replace(/[ö]/g,"o").replace(/[ç]/g,"c").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+function priceList(){var a=ld("sefFiyat",[]),b=ld("sefFiyatEk",[]);return (Array.isArray(a)?a:[]).concat(Array.isArray(b)?b:[])}
+function findPrice(name,list){var k=nkc(name);if(!k)return null;var best=null,bl=0;
+  for(var i=0;i<list.length;i++){var pk=nkc(list[i].name);if(!pk)continue;if(pk===k)return list[i];
+    if(pk.length>=4&&k.length>=4&&(k.indexOf(pk)>=0||pk.indexOf(k)>=0)&&pk.length>bl){best=list[i];bl=pk.length}}
+  return best}
+function isSu(n){var k=nkc(n);return /^(sicak |soguk |kaynar |ilik )?su$/.test(k)}
+function tl(n){return (Math.round(n*100)/100).toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2})+" ₺"}
+function costCalc(r,por,en){
+  var list=priceList(),k=por/((+r.base)||1),rows=[],tot=0,miss=[],skip=[];
+  (r.ingredients||[]).forEach(function(i){
+    var name=String(i[0]),q=parseFloat(String(i[1]).replace(",","."))*k,u=String(i[2]||"").toLowerCase().trim();
+    if(!(q>0)){return}
+    if(isSu(name)){if(u==="ml"||u==="l"||u==="lt"){var L=u==="ml"?q/1000:q;var c=L/1000*en.su;rows.push({n:name,c:c,note:"su"});tot+=c}return}
+    var p=findPrice(name,list);
+    var cost=null;
+    if(p){if(p.unit==="adet"){if(u==="adet")cost=q*p.price}else if(u==="g")cost=q/1000*p.price;else if(u==="ml")cost=q/1000*p.price;else if(u==="kg"||u==="lt"||u==="l")cost=q*p.price}
+    if(cost==null){if(!p&&(u==="g"||u==="ml"||u==="adet"||u==="kg"||u==="lt"))miss.push({n:name,u:(u==="ml"||u==="lt")?"lt":(u==="adet"?"adet":"kg")});else skip.push(name);rows.push({n:name,c:null});return}
+    rows.push({n:name,c:cost});tot+=cost});
+  return {rows:rows,mal:tot,miss:miss,skip:skip};
+}
+function energyCost(en){
+  var kwh=en.kw*en.ocak*(en.sure/60),c=0,txt="";
+  if(en.fuel==="gaz"){var m3=kwh/10.64;c=m3*en.gaz;txt=(Math.round(m3*100)/100)+" m³ doğalgaz"}
+  else if(en.fuel==="tup"){var kg=kwh/12.8;c=kg*(en.tup/en.tupkg);txt=(Math.round(kg*100)/100)+" kg tüp gazı"}
+  else if(en.fuel==="elk"){c=kwh*en.elk;txt=(Math.round(kwh*100)/100)+" kWh elektrik"}
+  else{var ok=kwh/4;c=ok*en.odun;txt=(Math.round(ok*100)/100)+" kg odun"+(en.odun>0?"":" (odun fiyatını gir)")}
+  return {c:c,txt:txt};
+}
+function costUi(id,box){
+  var r=rec(id);if(!r)return;
+  var pro=document.body.dataset.mode==="pro";
+  var en=Object.assign({},ENJ_DEF,{fuel:"gaz"},ld("sefEnerji",{}));
+  var por=+ld("sefCostPor"+(pro?"P":"E"),pro?50:4)||(pro?50:4);
+  function inpn(i,l,v,st){return '<label style="font-size:14px;font-weight:700;display:block;margin-top:8px">'+l+'</label><input type="number" inputmode="decimal" min="0" step="'+(st||"any")+'" data-k="'+i+'" value="'+v+'" style="width:100%;padding:10px;border-radius:10px;border:1px solid #d9c9a8;font-size:16px">'}
+  var opened=[false,false];
+  function draw(){
+    [].forEach.call(box.querySelectorAll("details"),function(d,i){opened[i]=d.open});
+    var cc=costCalc(r,por,en),ec=energyCost(en),ek=(en.ekSu/1000)*en.su,tot=cc.mal+ec.c+ek;
+    var h='<label style="font-size:14px;font-weight:700;display:block">Kaç porsiyon?</label><input type="number" inputmode="numeric" min="1" id="ccPor" value="'+por+'" style="width:100%;padding:10px;border-radius:10px;border:1px solid #d9c9a8;font-size:16px">';
+    h+='<div style="margin-top:12px;padding:12px;border-radius:12px;background:#142132;color:#fff"><div style="font-size:14px;opacity:.85">Toplam maliyet ('+por+' porsiyon)</div><div style="font-size:26px;font-weight:800">'+tl(tot)+'</div><div style="font-size:16px;color:#e6c27f">Porsiyon başı: '+tl(tot/(por||1))+'</div></div>';
+    h+='<div style="margin-top:10px;font-size:15px"><div>🥕 Malzeme: <b>'+tl(cc.mal)+'</b></div><div>🔥 Yakıt ('+E(ec.txt)+'): <b>'+tl(ec.c)+'</b></div><div>💧 Ek su ('+en.ekSu+' L yıkama vb.): <b>'+tl(ek)+'</b></div></div>';
+    if(cc.miss.length){h+='<div style="margin-top:10px;padding:10px;border-radius:10px;background:#fff4e5;border:1px solid #f0c987"><b>⚠ Fiyatı olmayan malzemeler</b> (toplam eksik):'+cc.miss.map(function(m,i){return '<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span style="flex:1">'+E(m.n)+'</span><input type="number" inputmode="decimal" min="0" step="any" placeholder="₺/'+m.u+'" data-miss="'+i+'" style="width:110px;padding:8px;border-radius:8px;border:1px solid #d9c9a8;font-size:15px"></div>'}).join("")+'<div class="sm" style="font-size:13px;margin-top:6px">Yazıp çıkınca kaydedilir, diğer tariflerde de kullanılır.</div></div>'}
+    if(cc.skip.length)h+='<div style="margin-top:8px;font-size:13px;color:#667">Ölçüsü (kaşık, tutam vb.) hesaplanamadığı için dışarıda: '+cc.skip.map(E).join(", ")+'</div>';
+    h+='<details style="margin-top:10px"><summary style="font-weight:700">Malzeme ayrıntısı</summary><table style="width:100%;font-size:14px;margin-top:6px">'+cc.rows.map(function(x){return '<tr><td style="padding:3px 0">'+E(x.n)+'</td><td style="text-align:right">'+(x.c==null?"–":tl(x.c))+'</td></tr>'}).join("")+'</table></details>';
+    h+='<details style="margin-top:10px"><summary style="font-weight:700">⚙️ Yakıt ve su ayarları</summary>'
+     +'<label style="font-size:14px;font-weight:700;display:block;margin-top:8px">Pişirme yakıtı</label><select data-k="fuel" style="width:100%;padding:10px;border-radius:10px;border:1px solid #d9c9a8;font-size:16px">'+[["gaz","Doğalgaz"],["tup","Tüp (LPG)"],["elk","Elektrik"],["odun","Odun"]].map(function(o){return '<option value="'+o[0]+'"'+(en.fuel===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select>'
+     +inpn("sure","Pişirme süresi (dakika)",en.sure)+inpn("kw","Ocak gücü (kW, bir ocak)",en.kw)+inpn("ocak","Kaç ocak yanıyor?",en.ocak)
+     +inpn("su","Su fiyatı (₺/m³, atık su ve KDV dahil)",en.su)+inpn("ekSu","Yıkama ve ek su (litre)",en.ekSu)+inpn("gaz","Doğalgaz (₺/m³)",en.gaz)+inpn("tup","Tüp fiyatı (₺, 12 kg)",en.tup)+inpn("elk","Elektrik (₺/kWh)",en.elk)+inpn("odun","Odun (₺/kg)",en.odun)
+     +'<div class="sm" style="font-size:13px;margin-top:8px">Varsayılanlar Ankara Aralık 2026 yaklaşık değerleridir, kendi faturandan düzelt. Hesap ocak gücü × süre üzerinden yapılır, gerçek tüketim ocağa göre değişir.</div></details>';
+    box.innerHTML=h;
+    [].forEach.call(box.querySelectorAll("details"),function(d,i){if(opened[i])d.open=true});
+    box.querySelector("#ccPor").onchange=function(){por=Math.max(1,+this.value||1);sv("sefCostPor"+(pro?"P":"E"),por);draw()};
+    [].forEach.call(box.querySelectorAll("[data-k]"),function(el){el.onchange=function(){var k=el.dataset.k;en[k]=k==="fuel"?el.value:Math.max(0,parseFloat(String(el.value).replace(",","."))||0);if(k==="ocak"&&en.ocak<1)en.ocak=1;var o=ld("sefEnerji",{});o[k]=en[k];sv("sefEnerji",o);draw()}});
+    [].forEach.call(box.querySelectorAll("[data-miss]"),function(el){el.onchange=function(){var m=cc.miss[+el.dataset.miss],v=parseFloat(String(el.value).replace(",","."));if(!(v>0))return;var l=ld("sefFiyatEk",[]);l.push({name:m.n,price:v,unit:m.u,d:new Date().toISOString().slice(0,10)});sv("sefFiyatEk",l);draw()}});
+  }
+  draw();
+}
+
 /* ---------- Tarif sayfasına ekle ---------- */
 function addUi(id){
   var d=$("recipeDetail");if(!d)return;var r=rec(id);if(!r)return;
-  [].forEach.call(d.querySelectorAll("#ckBar,#ckNote"),function(x){x.remove()});
+  [].forEach.call(d.querySelectorAll("#ckBar,#ckNote,#ckCost"),function(x){x.remove()});
   var bar=document.createElement("div");bar.id="ckBar";
   bar.innerHTML='<button type="button" class="btn gold" id="ckGo">👨‍🍳 Pişirme modu</button><button type="button" class="btn light" id="lbGo">🏷️ Alerjen etiketi</button><button type="button" class="btn light" id="ckCard">🖼️ Tarif kartı</button>';
   var note=document.createElement("details");note.id="ckNote";
   var cur=getNote(id);note.open=!!cur;
   note.innerHTML='<summary>📝 Notum'+(cur?" (kayıtlı)":"")+'</summary><textarea id="ckTa" maxlength="2000" placeholder="Bu tarifle ilgili kendi notların: tuz azalttım, 10 dk uzattım, müşteri şunu istedi…">'+E(cur)+'</textarea><div class="ckSaved" id="ckSv">Bu cihazda saklanır.</div>';
+  var cost=document.createElement("details");cost.id="ckCost";cost.innerHTML='<summary>💰 Maliyet (malzeme, yakıt, su)</summary><div id="ckCostBox" style="padding-top:6px"></div>';
+  cost.addEventListener("toggle",function(){if(cost.open&&!cost.dataset.d){cost.dataset.d="1";try{costUi(id,cost.querySelector("#ckCostBox"))}catch(e){console.warn(e)}}});
   var anchor=null;
   [].forEach.call(d.querySelectorAll(".actions"),function(a){if(!anchor&&/Üretim hesabında aç/.test(a.textContent))anchor=a});
-  if(anchor&&anchor.parentNode){anchor.parentNode.insertBefore(bar,anchor.nextSibling);anchor.parentNode.insertBefore(note,bar.nextSibling)}
-  else{d.appendChild(bar);d.appendChild(note)}
+  if(anchor&&anchor.parentNode){anchor.parentNode.insertBefore(bar,anchor.nextSibling);anchor.parentNode.insertBefore(note,bar.nextSibling);anchor.parentNode.insertBefore(cost,note.nextSibling)}
+  else{d.appendChild(bar);d.appendChild(note);d.appendChild(cost)}
   $("ckGo").onclick=function(){ckOpen(id)};
   $("lbGo").onclick=function(){lbOpen(id)};
   $("ckCard").onclick=function(){cardOpen(id)};
@@ -7566,7 +7631,7 @@ var FY_DATE="2026-12-13";
 var FY=[["Domates",45,"kg"],["Patates",30,"kg"],["Soğan",35,"kg"],["Havuç",30,"kg"],["Sarımsak",55,"kg"],["Biber",60,"kg"],["Patlıcan",45,"kg"],["Salatalık",100,"kg"],["Limon",29,"kg"],
  ["Kırmızı mercimek",45,"kg"],["Nohut",56,"kg"],["Kuru fasulye",80,"kg"],["Pirinç",75,"kg"],["Bulgur",33,"kg"],["Un",31,"kg"],["Şeker",46,"kg"],["Makarna",31,"kg"],
  ["Sıvı yağ",85,"lt"],["Zeytinyağı",210,"lt"],["Tereyağı",835,"kg"],["Domates salçası",71,"kg"],["Süt",32.5,"lt"],["Yoğurt",43,"kg"],["Yumurta",5,"adet"],
- ["Dana kıyma",830,"kg"],["Dana kuşbaşı",900,"kg"],["Kuzu kol (kemiksiz)",1155,"kg"],["Tavuk göğsü",210,"kg"]];
+ ["Tavuk göğüs",210,"kg"],["Kuru soğan",35,"kg"],["Toz şeker",46,"kg"],["Buğday unu",31,"kg"],["İnce bulgur",33,"kg"],["Pilavlık bulgur",33,"kg"],["Yeşil biber",60,"kg"],["Kırmızı biber",60,"kg"],["Beyaz peynir",290,"kg"],["Kuzu kuşbaşı",1150,"kg"],["Dana biftek",990,"kg"],["Dana antrikot",1600,"kg"],["Dana bonfile",2300,"kg"],["Kuzu gerdan",800,"kg"],["Kuzu kaburga",915,"kg"],["Kuzu incik",1180,"kg"],["Kuzu pirzola",1900,"kg"],["Dana kıyma (yağsız)",1100,"kg"],["Dana kıyma",830,"kg"],["Dana kuşbaşı",900,"kg"],["Kuzu kol (kemiksiz)",1155,"kg"],["Tavuk göğsü",210,"kg"]];
 function fyOpen(){
   var cur=rd("sefFiyat"),ex={};cur.forEach(function(x){ex[String(x.name).toLowerCase()+"|"+x.unit]=1});
   var neu=FY.filter(function(x){return !ex[x[0].toLowerCase()+"|"+x[2]]});
