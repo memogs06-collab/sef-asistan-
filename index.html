@@ -7121,12 +7121,46 @@ function costUi(id,box){
   draw();
 }
 
+
+/* ---------- Tarifi baştan sona sesli oku ---------- */
+var RD={q:[],i:0,on:false,paused:false};
+function rdUnit(u){var m={g:"gram",gr:"gram",kg:"kilogram",ml:"mililitre",lt:"litre",l:"litre",L:"litre",tsp:"çay kaşığı",tbsp:"yemek kaşığı",adet:"adet",ad:"adet",dl:"desilitre"};return m[u]||u||""}
+function rdQty(q){if(q==null||q==="")return"";var n=Number(q);if(isNaN(n))return String(q);n=Math.round(n*100)/100;return String(n).replace(".",",")}
+function rdBuild(r){
+  var q=[r.name+" tarifi."];
+  var por=r.base||r.servings;if(por)q.push(por+" porsiyonluk.");
+  var ing=(r.ingredients||[]).map(function(x){return (rdQty(x[1])+" "+rdUnit(x[2])+" "+x[0]).replace(/\s+/g," ").trim()});
+  if(ing.length){q.push("Malzemeler.");ing.forEach(function(x){q.push(x+".")})}
+  var st=[];try{st=steps(r)||[]}catch(e){}
+  if(st.length){q.push("Yapılışı.");st.forEach(function(s,i){q.push((i+1)+". adım. "+String(s).replace(/\s+/g," "))})}
+  q.push("Tarif bitti. Afiyet olsun.");
+  return q;
+}
+function rdUi(){var b=$("rdBtn"),p=$("rdPause"),s=$("rdStop"),st=$("rdSt");if(!b)return;
+  b.style.display=RD.on?"none":"";if(p)p.style.display=RD.on?"":"none";if(s)s.style.display=RD.on?"":"none";
+  if(p)p.textContent=RD.paused?"▶ Devam":"⏸ Duraklat";
+  if(st)st.textContent=RD.on?("Okunuyor… "+Math.min(RD.i+1,RD.q.length)+"/"+RD.q.length):""}
+function rdSpeakNext(){
+  if(!RD.on||RD.paused)return;
+  if(RD.i>=RD.q.length){RD.on=false;rdUi();return}
+  var u=new SpeechSynthesisUtterance(RD.q[RD.i]);u.lang="tr-TR";u.rate=.95;
+  var my=RD.i;u.onend=function(){if(RD.on&&!RD.paused&&RD.i===my){RD.i++;rdUi();rdSpeakNext()}};
+  u.onerror=function(){if(RD.on&&!RD.paused&&RD.i===my){RD.i++;rdSpeakNext()}};
+  try{speechSynthesis.speak(u)}catch(e){RD.on=false}rdUi();
+}
+function rdStop(){RD.on=false;RD.paused=false;try{speechSynthesis.cancel()}catch(e){}rdUi()}
+function rdStart(id){
+  if(!window.speechSynthesis){alert("Bu tarayıcı sesli okumayı desteklemiyor.");return}
+  var r=rec(id);if(!r)return;try{speechSynthesis.cancel()}catch(e){}
+  RD={q:rdBuild(r),i:0,on:true,paused:false};rdUi();rdSpeakNext();
+}
+function rdPause(){if(!RD.on)return;if(RD.paused){RD.paused=false;rdUi();rdSpeakNext()}else{RD.paused=true;try{speechSynthesis.cancel()}catch(e){}rdUi()}}
 /* ---------- Tarif sayfasına ekle ---------- */
 function addUi(id){
   var d=$("recipeDetail");if(!d)return;var r=rec(id);if(!r)return;
   [].forEach.call(d.querySelectorAll("#ckBar,#ckNote,#ckCost"),function(x){x.remove()});
   var bar=document.createElement("div");bar.id="ckBar";
-  bar.innerHTML='<button type="button" class="btn gold" id="ckGo">👨‍🍳 Pişirme modu</button><button type="button" class="btn light" id="lbGo">🏷️ Alerjen etiketi</button><button type="button" class="btn light" id="ckCard">🖼️ Tarif kartı</button>';
+  bar.innerHTML='<button type="button" class="btn gold" id="ckGo">👨‍🍳 Pişirme modu</button><button type="button" class="btn light" id="lbGo">🏷️ Alerjen etiketi</button><button type="button" class="btn light" id="ckCard">🖼️ Tarif kartı</button><button type="button" class="btn light" id="rdBtn">🔊 Tarifi oku</button><button type="button" class="btn light" id="rdPause" style="display:none">⏸ Duraklat</button><button type="button" class="btn light" id="rdStop" style="display:none">⏹ Durdur</button><div id="rdSt" style="flex-basis:100%;font-size:13px;opacity:.75"></div>';
   var note=document.createElement("details");note.id="ckNote";
   var cur=getNote(id);note.open=!!cur;
   note.innerHTML='<summary>📝 Notum'+(cur?" (kayıtlı)":"")+'</summary><textarea id="ckTa" maxlength="2000" placeholder="Bu tarifle ilgili kendi notların: tuz azalttım, 10 dk uzattım, müşteri şunu istedi…">'+E(cur)+'</textarea><div class="ckSaved" id="ckSv">Bu cihazda saklanır.</div>';
@@ -7139,6 +7173,7 @@ function addUi(id){
   $("ckGo").onclick=function(){ckOpen(id)};
   $("lbGo").onclick=function(){lbOpen(id)};
   $("ckCard").onclick=function(){cardOpen(id)};
+  $("rdBtn").onclick=function(){rdStart(id)};$("rdPause").onclick=rdPause;$("rdStop").onclick=rdStop;rdUi();
   var t=null;$("ckTa").oninput=function(){var v=this.value;$("ckSv").textContent="Kaydediliyor…";clearTimeout(t);t=setTimeout(function(){setNote(id,v.trim());$("ckSv").textContent=v.trim()?"Kaydedildi ✓":"Not silindi.";var s=note.querySelector("summary");if(s)s.textContent="📝 Notum"+(v.trim()?" (kayıtlı)":"")},500)};
 }
 window.addEventListener("load",function(){
@@ -7707,7 +7742,7 @@ function renderHome(){
   var s='<h1 class="nuTitle">Şef Asistanı</h1><div class="nuHello">'+greet()+(mode==="pro"?" · İş mutfağı":"")+'</div>'
    +'<form class="nuAsk2" id="nuAsk"><input id="nuQ" type="text" placeholder="Ne arıyorsun? Yaz ya da söyle" autocomplete="off" enterkeyhint="search"><button type="button" id="nuMic" aria-label="Konuşarak bul">🎤</button></form>'
    +'<div class="nuHint">Örnek: “mercimek çorbası”, “alışveriş listem”, “menü planla”</div>'
-   +todayHtml()
+   +(function(){try{return todayHtml()}catch(e){return ""}})()
    ;
   var HG=[["Reçete",["library","recipeManage","specialCreator","video","pantryFinder","mSec"]],
    ["Yemek yapmayı öğren",["ogren","corba","mEt","mSebze","mTane","mHamur","spiceGuide","sauce","mTuz","mQuiz"]],
@@ -8137,8 +8172,17 @@ function mountFab(){
 function rebuildMore(){
   var bar=$("bar");if(!bar)return;var m=bar.querySelector('[data-k="more"]');if(m)m.onclick=openSheet;
 }
+function safeHome(){
+  try{renderHome()}catch(e){
+    console.warn("renderHome",e);
+    try{var d=$("dashboard"),h=d&&d.querySelector(".nuHome");if(h&&!h.querySelector(".nuR")){
+      var arr=HOME_EV.filter(function(t){return visible(t[0])});
+      h.innerHTML='<h1 class="nuTitle">Şef Asistanı</h1><div class="nuCap">Bölümler</div><div class="nuG">'+arr.map(function(t){return '<button type="button" class="nuR" data-go="'+t[0]+'"><i style="background:#0a84ff">'+t[1]+'</i><div><b>'+E(t[2])+'</b></div></button>'}).join("")+'</div>'}}catch(x){}
+  }
+}
 function init(){
-  applyTheme();mountNav();mountFab();mountBar();rebuildMore();renderHome();
+  [applyTheme,mountNav,mountFab,mountBar,rebuildMore].forEach(function(fn){try{fn()}catch(e){console.warn("init",e)}});safeHome();
+  [800,2500].forEach(function(ms){setTimeout(function(){var h=document.querySelector(".nuHome");if(!h||!h.querySelector(".nuR"))safeHome()},ms)});
   [1500,4000,8000].forEach(function(ms){setTimeout(function(){var q=document.getElementById("nuQ");if(q&&(q.value||document.activeElement===q))return;if(!document.getElementById("nuToday")&&todayMenu())renderHome()},ms)});
   new MutationObserver(function(){renderHome()}).observe(document.body,{attributes:true,attributeFilter:["data-mode"]});
   var s=$("sheet");if(s)s.addEventListener("click",function(e){if(e.target===s)closeSheetNu()});
