@@ -6818,7 +6818,14 @@ function add(){var h=document.getElementById("adminBody");if(!h||document.getEle
 new MutationObserver(add).observe(document.body,{childList:true,subtree:true});
 })()</script>
 <style id="ckCss">
-#ckCost,#ckNote{margin:10px 0}#ckCost summary{font-weight:800;font-size:16px;padding:10px 0}
+#ckCost,#ckNote,#ckSpice{margin:10px 0}#recipeDetail.simple .proOnly,#recipeDetail.simple .tkRow,#recipeDetail.simple .actions.ra{display:none!important}
+#ckPrim{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+#ckPrim button{border:0;border-radius:16px;padding:16px 8px;font-size:17px;font-weight:800;min-height:62px}
+#ckPrim .p1{background:#c59655;color:#142132;grid-column:1/-1;font-size:19px}
+#ckPrim .p2{background:#eceef3;color:#1c1c1e}
+#ckTog{display:block;width:100%;border:0;background:none;color:#0a84ff;font-weight:700;font-size:15px;padding:10px;margin-bottom:6px}
+html.nuDark #ckPrim .p2{background:#26262b;color:#f2f2f7}
+#ckSpice summary{font-weight:800;font-size:16px;padding:10px 0}#ckCost summary{font-weight:800;font-size:16px;padding:10px 0}
 #ckBar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
 #ckBar .btn{flex:1 1 150px}
 #ckNote{margin:8px 0 12px;border:1px solid #e3e7ec;border-radius:14px;background:#fff;padding:10px 12px}
@@ -7215,7 +7222,7 @@ function rdBuild(r){
   q.push("Tarif bitti. Afiyet olsun.");
   return q;
 }
-function rdUi(){var b=$("rdBtn"),p=$("rdPause"),s=$("rdStop"),st=$("rdSt");if(!b)return;
+function rdUi(){var q=$("ckPo");if(q)q.textContent=RD.on?"⏹ Okumayı durdur":"🔊 Sesli oku";var b=$("rdBtn"),p=$("rdPause"),s=$("rdStop"),st=$("rdSt");if(!b)return;
   b.style.display=RD.on?"none":"";if(p)p.style.display=RD.on?"":"none";if(s)s.style.display=RD.on?"":"none";
   if(p)p.textContent=RD.paused?"▶ Devam":"⏸ Duraklat";
   if(st)st.textContent=RD.on?("Okunuyor… "+Math.min(RD.i+1,RD.q.length)+"/"+RD.q.length):""}
@@ -7234,10 +7241,66 @@ function rdStart(id){
   RD={q:rdBuild(r),i:0,on:true,paused:false};rdUi();rdSpeakNext();
 }
 function rdPause(){if(!RD.on)return;if(RD.paused){RD.paused=false;rdUi();rdSpeakNext()}else{RD.paused=true;try{speechSynthesis.cancel()}catch(e){}rdUi()}}
+
+/* ---------- Baharatlar ---------- */
+var SPRE=/(kimyon|karabiber|pul biber|isot|toz biber|kırmızı biber (?:toz|pul)|nane|kekik|tarçın|karanfil|yenibahar|zerdeçal|köri|sumak|çemen|safran|zencefil|muskat|hindistan cevizi|kakule|defne|rezene|çörek otu|kişniş|mahlep|anason|baharat|beyaz biber|biberiye|adaçayı|ada çayı|mercanköşk|vanilya|susam|fesleğen|dereotu)/i;
+function spiceOf(r){var out=[],seen={};(r.ingredients||[]).forEach(function(i){var nm=String(i[0]);if(/tuz/i.test(nm)&&!/baharat/i.test(nm))return;if(/yağ|sos|salça|ezmesi|şurup|reçel|süt|krema|peynir|yoğurt/i.test(nm)&&!/baharat/i.test(nm))return;var m=nm.match(SPRE);if(!m)return;var k=nm.toLocaleLowerCase("tr");if(seen[k])return;seen[k]=1;var q=i[1],n=Number(q),qs=(q===null||q===undefined||q==="")?"":(isNaN(n)?String(q):String(Math.round(n*100)/100).replace(".",","));out.push({n:nm,q:(qs+" "+String(i[2]||"")).trim()})});return out}
+function spiceSuggest(r){
+  var t=((r.cat||"")+" "+(r.sub||"")+" "+(r.name||"")).toLocaleLowerCase("tr"),l;
+  if(/çorba/.test(t))l=/mercimek|ezogelin/.test(t)?["Kimyon","Pul biber","Nane","Karabiber"]:["Karabiber","Pul biber","Nane"];
+  else if(/tatlı|kek|puding|sütlaç|baklava|kurabiye|helva|kadayıf|revani|lokma|dondurma|komposto/.test(t))l=["Tarçın","Vanilya","Karanfil"];
+  else if(/balık|deniz|karides|midye|levrek|hamsi|somon|ahtapot/.test(t))l=["Karabiber","Defne","Kekik"];
+  else if(/hamur|börek|poğaça|mantı|pide|ekmek|lahmacun|pizza|gözleme|simit/.test(t))l=["Karabiber","Nane","Çörek otu","Susam"];
+  else if(/salata|meze|cacık|haydari|turşu/.test(t))l=["Sumak","Pul biber","Nane"];
+  else if(/zeytinyağlı|sebze|dolma|sarma|patlıcan|kabak|bamya|fasulye|nohut|bakla/.test(t))l=["Karabiber","Nane","Kimyon"];
+  else if(/pilav|makarna|bulgur|erişte|pirinç/.test(t))l=["Karabiber","Pul biber"];
+  else if(/et |kebap|köfte|tavuk|kuzu|dana|tas |güveç|kavurma|sote|hindi|biftek|ızgara|kıyma/.test(t))l=["Karabiber","Kekik","Kimyon","Pul biber"];
+  else l=["Karabiber","Pul biber"];
+  return l}
+function spiceHtml(r){
+  var have=spiceOf(r),hn=have.map(function(h){return h.n.toLocaleLowerCase("tr")}).join(" | ");
+  var sug=spiceSuggest(r).filter(function(s){return hn.indexOf(s.toLocaleLowerCase("tr"))<0});
+  var chip=function(a,b,on){return '<span style="display:inline-block;margin:3px 6px 3px 0;padding:7px 12px;border-radius:999px;font-weight:700;font-size:14px;'+(on?'background:#f3e7cf;color:#5a3d0a':'background:transparent;border:1px dashed #b9a98b;color:#6b7385')+'">'+(on?"🌶️ ":"")+E(a)+(b?' · '+E(b):'')+'</span>'};
+  var h='<summary>🌿 Baharatlar</summary><div style="padding:6px 0">';
+  h+=have.length?'<div style="font-size:13px;opacity:.75;margin-bottom:4px">Tarifte yazılı olanlar</div>'+have.map(function(x){return chip(x.n,x.q,true)}).join(""):'<div style="font-size:14px;opacity:.8">Bu tarifte ayrıca yazılı bir baharat yok (tuz hariç).</div>';
+  if(sug.length)h+='<div style="font-size:13px;opacity:.75;margin:10px 0 4px">Yakışan, isteğe bağlı öneriler</div>'+sug.map(function(s){return chip(s,"",false)}).join("")+'<div style="font-size:12px;opacity:.65;margin-top:6px">Öneriler tarif türüne göredir. Tarifin gramajına ve maliyete dahil değildir.</div>';
+  return h+'</div>'}
+
+/* ---------- Basit tarif görünümü (ev) ---------- */
+function simpleView(d,id){
+  var pro=false;try{pro=localStorage.getItem("sefUseMode")==="pro"}catch(e){}
+  [].forEach.call(d.querySelectorAll("#ckPrim,#ckTog"),function(x){x.remove()});
+  [].forEach.call(d.querySelectorAll(".proOnly"),function(x){x.classList.remove("proOnly")});
+  if(pro){d.classList.remove("simple");return}
+  var kids=[].slice.call(d.children);
+  var smalls=kids.filter(function(c){return c.classList&&c.classList.contains("small")});
+  if(smalls[0])smalls[0].classList.add("proOnly");
+  kids.forEach(function(c){
+    var t=c.classList;if(!t)return;
+    if(t.contains("tkRow")||t.contains("note")||t.contains("metric")||c.id==="ckBar"||c.id==="ckNote"||c.id==="ckCost"||c.id==="fyBtn"||c.id==="bulk2Wrap"||(t.contains("actions")&&t.contains("ra")))c.classList.add("proOnly");
+    if(c.tagName==="DETAILS"&&t.contains("acc")){var sm=c.querySelector("summary");var tx=sm?sm.textContent.replace(/\s+/g," ").trim():"";
+      if(/Pişirme ve kalite|Sık yapılan|Servis ve|Besin değeri|Reçete notları/.test(tx))c.classList.add("proOnly");
+      else if(sm&&sm.children.length===0){var n=tx.replace(/^\d+\.\s*/,"");if(/Ön hazırlık/.test(n))n="Hazırlık";else if(/^Yapılış/.test(n))n="Yapılışı";else if(/^Saklama/.test(n))n="Saklama";sm.textContent=n}}
+    if(c.tagName==="H4"&&/porsiyona göre hesapla/i.test(c.textContent))c.textContent="Kaç kişilik yapacaksın?";
+  });
+  var ra=kids.filter(function(c){return c.classList&&c.classList.contains("actions")&&c.classList.contains("ra")})[0];
+  var prim=document.createElement("div");prim.id="ckPrim";
+  prim.innerHTML='<button type="button" class="p1" id="ckPg">👨‍🍳 Adım adım pişir</button><button type="button" class="p2" id="ckPo">🔊 Sesli oku</button><button type="button" class="p2" id="ckPl">🛒 Listeme ekle</button>';
+  var tog=document.createElement("button");tog.type="button";tog.id="ckTog";tog.textContent="⋯ Tüm ayrıntıları göster";
+  var anchor=ra||smalls[smalls.length-1]||d.querySelector("h3");
+  if(anchor&&anchor.parentNode){anchor.parentNode.insertBefore(prim,anchor);anchor.parentNode.insertBefore(tog,prim.nextSibling)}
+  d.classList.add("simple");
+  [].forEach.call(d.querySelectorAll(".tw *"),function(e){if(e.children.length===0){var t=e.textContent.trim().toLocaleLowerCase("tr");if(t==="temel miktar")e.textContent="1 porsiyon";else if(t==="istenen üretim miktarı")e.textContent="Senin için"}});
+  prim.querySelector("#ckPg").onclick=function(){var b=$("ckGo");if(b)b.click()};
+  prim.querySelector("#ckPo").onclick=function(){if(RD.on)rdStop();else rdStart(id)};
+  prim.querySelector("#ckPl").onclick=function(){var b=ra&&[].filter.call(ra.querySelectorAll("button"),function(x){return /Alışveriş/.test(x.textContent)})[0];if(b)b.click()};
+  tog.onclick=function(){var on=d.classList.toggle("simple");tog.textContent=on?"⋯ Tüm ayrıntıları göster":"▲ Sadeleştir";if(!on)try{window.scrollBy(0,1)}catch(e){}};
+  rdUi();
+}
 /* ---------- Tarif sayfasına ekle ---------- */
 function addUi(id){
   var d=$("recipeDetail");if(!d)return;var r=rec(id);if(!r)return;
-  [].forEach.call(d.querySelectorAll("#ckBar,#ckNote,#ckCost"),function(x){x.remove()});
+  [].forEach.call(d.querySelectorAll("#ckBar,#ckNote,#ckCost,#ckSpice,#ckPrim,#ckTog"),function(x){x.remove()});
   var bar=document.createElement("div");bar.id="ckBar";
   bar.innerHTML='<button type="button" class="btn gold" id="ckGo">👨‍🍳 Pişirme modu</button><button type="button" class="btn light" id="lbGo">🏷️ Alerjen etiketi</button><button type="button" class="btn light" id="ckCard">🖼️ Tarif kartı</button><button type="button" class="btn light" id="rdBtn">🔊 Tarifi oku</button><button type="button" class="btn light" id="rdPause" style="display:none">⏸ Duraklat</button><button type="button" class="btn light" id="rdStop" style="display:none">⏹ Durdur</button><div id="rdSt" style="flex-basis:100%;font-size:13px;opacity:.75"></div>';
   var note=document.createElement("details");note.id="ckNote";
@@ -7245,19 +7308,20 @@ function addUi(id){
   note.innerHTML='<summary>📝 Notum'+(cur?" (kayıtlı)":"")+'</summary><textarea id="ckTa" maxlength="2000" placeholder="Bu tarifle ilgili kendi notların: tuz azalttım, 10 dk uzattım, müşteri şunu istedi…">'+E(cur)+'</textarea><div class="ckSaved" id="ckSv">Bu cihazda saklanır.</div>';
   var cost=document.createElement("details");cost.id="ckCost";cost.innerHTML='<summary>💰 Maliyet (malzeme, yakıt, su)</summary><div id="ckCostBox" style="padding-top:6px"></div>';
   cost.addEventListener("toggle",function(){if(cost.open&&!cost.dataset.d){cost.dataset.d="1";try{costUi(id,cost.querySelector("#ckCostBox"))}catch(e){console.warn(e)}}});
+  var sp=document.createElement("details");sp.id="ckSpice";sp.open=true;try{sp.innerHTML=spiceHtml(r)}catch(e){sp.innerHTML="<summary>🌿 Baharatlar</summary>"}
   var anchor=null;
   [].forEach.call(d.querySelectorAll(".actions"),function(a){if(!anchor&&/Üretim hesabında aç/.test(a.textContent))anchor=a});
-  if(anchor&&anchor.parentNode){anchor.parentNode.insertBefore(bar,anchor.nextSibling);anchor.parentNode.insertBefore(note,bar.nextSibling);anchor.parentNode.insertBefore(cost,note.nextSibling)}
-  else{d.appendChild(bar);d.appendChild(note);d.appendChild(cost)}
+  if(anchor&&anchor.parentNode){anchor.parentNode.insertBefore(bar,anchor.nextSibling);anchor.parentNode.insertBefore(sp,bar.nextSibling);anchor.parentNode.insertBefore(note,sp.nextSibling);anchor.parentNode.insertBefore(cost,note.nextSibling)}
+  else{d.appendChild(bar);d.appendChild(sp);d.appendChild(note);d.appendChild(cost)}
   $("ckGo").onclick=function(){ckOpen(id)};
   $("lbGo").onclick=function(){lbOpen(id)};
   $("ckCard").onclick=function(){cardOpen(id)};
-  $("rdBtn").onclick=function(){rdStart(id)};$("rdPause").onclick=rdPause;$("rdStop").onclick=rdStop;rdUi();
+  $("rdBtn").onclick=function(){rdStart(id)};$("rdPause").onclick=rdPause;$("rdStop").onclick=rdStop;rdUi();try{simpleView(d,id)}catch(e){console.warn("simple",e)}
   var t=null;$("ckTa").oninput=function(){var v=this.value;$("ckSv").textContent="Kaydediliyor…";clearTimeout(t);t=setTimeout(function(){setNote(id,v.trim());$("ckSv").textContent=v.trim()?"Kaydedildi ✓":"Not silindi.";var s=note.querySelector("summary");if(s)s.textContent="📝 Notum"+(v.trim()?" (kayıtlı)":"")},500)};
 }
 window.addEventListener("load",function(){
   var _s=window.showRecipe;if(typeof _s!=="function")return;
-  window.showRecipe=function(id){_s.apply(this,arguments);try{addUi(id)}catch(e){console.warn(e)}};
+  window.showRecipe=function(id){_s.apply(this,arguments);try{var _id=id,_l=JSON.parse(localStorage.sefRecent||"[]").filter(function(x){return x!==_id});_l.unshift(_id);localStorage.sefRecent=JSON.stringify(_l.slice(0,6))}catch(e){}try{addUi(id)}catch(e){console.warn(e)}};
   try{showRecipe=window.showRecipe}catch(e){}
 });
 })();
@@ -7761,6 +7825,20 @@ header .logo,header h1{cursor:pointer}
 #nuBack{display:none;flex:none;border:0;border-radius:12px;background:rgba(255,255,255,.16)!important;color:#fff!important;font-size:24px;font-weight:600;width:40px;height:40px;line-height:1;padding:0;align-items:center;justify-content:center}
 #nuBack.show{display:flex}
 header.hasBack .founder,header.hasBack .subhead{display:none}header.hasBack h1{font-size:16px}header.hasBack{gap:9px}header>div{min-width:0}
+
+/* ===== Basit ana sayfa ===== */
+.nuDev{border-radius:16px!important;border:0!important}.nuChips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.nuChip{border:0;border-radius:999px;padding:8px 14px;background:#e9e9ee;color:#111;font:inherit;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html.nuDark .nuChip{background:#2a2a2e;color:#ececf1}
+.nuBig{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 4px}
+.nuBig button{border:0;border-radius:20px;background:#fff;padding:18px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:112px;font-size:17px;font-weight:800;color:#1c1c1e;box-shadow:0 1px 0 rgba(0,0,0,.05);text-align:center;line-height:1.2}
+.nuBig button i{font-style:normal;font-size:38px;line-height:1}
+.nuBig button:active{transform:scale(.97)}
+.nuMore{margin:18px 0 8px}
+.nuMore>summary{list-style:none;cursor:pointer;text-align:center;font-weight:800;font-size:16px;color:#0a84ff;padding:14px;background:#fff;border-radius:16px}
+.nuMore>summary::-webkit-details-marker{display:none}
+.nuMore[open]>summary{margin-bottom:6px}
+.nuMode{display:flex;gap:6px;padding:8px}.nuMode button{flex:1;padding:13px 4px;border:0;border-radius:10px;background:#f2f2f7;color:#111;font-size:15px;font-weight:700}.nuMode button.on{background:#0a84ff;color:#fff}
+html.nuDark .nuBig button,html.nuDark .nuMore>summary{background:#1c1c1f!important;color:#f2f2f7!important}
+html.nuDark .nuMode button{background:#26262b!important;color:#f2f2f7!important}html.nuDark .nuMode button.on{background:#0a84ff!important;color:#fff!important}
 </style>
 
 <script>
@@ -7809,6 +7887,21 @@ function soakHint(){var m=todayMenu(1);if(!m)return"";var o=[];m.rs.forEach(func
 function todayHtml(){var m=todayMenu();if(!m){var sh=soakHint();return sh?'<div class="nuH">Hatırlatma</div><div class="nuRes">'+sh+'</div>':""}
   return '<div class="nuH">Bugünün menüsü</div><div class="nuRes" id="nuToday"><div class="sm">'+E(m.src)+'</div>'+m.rs.map(function(r){return '<button type="button" class="nuChipR" data-rid="'+E(r.id)+'" style="display:block;width:100%;text-align:left;margin-top:8px;padding:12px;border:1px solid #e6d9c3;background:#fff;border-radius:12px;font-size:16px;font-weight:700">🍽️ '+E(r.name)+'</button>'}).join("")+soakHint()+'</div>'}
 window.__nuRender=function(){renderHome()};
+function devamHtml(){var l=JSON.parse(localStorage.sefRecent||"[]"),R=[];
+  l.forEach(function(id){var r=(typeof recipes!=="undefined"&&recipes||[]).find(function(x){return x.id===id});if(r)R.push(r)});
+  if(!R.length)return "";
+  return '<div class="nuH">Devam et</div><button type="button" class="nuR nuDev" data-rec="'+E(R[0].id)+'" style="width:100%"><i style="background:#ff9f0a">🍳</i><div><b>'+E(R[0].name)+'</b><span>Kaldığın tarife dön</span></div></button>'
+   +(R.length>1?'<div class="nuChips">'+R.slice(1,5).map(function(r){return '<button type="button" class="nuChip" data-rec="'+E(r.id)+'">'+E(r.name)+'</button>'}).join("")+'</div>':"")}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-rec]");if(!b)return;e.preventDefault();var id=b.getAttribute("data-rec");try{go("library");showRecipe(id)}catch(x){console.warn(x)}},true);
+function tourMaybe(){try{if(localStorage.sefTour||!localStorage.sefOnb||document.getElementById("nuTour"))return}catch(e){return}
+  var P=[["🔎","Tarif bul","Ana sayfadaki “Tarif bul”a dokun ya da yukarıdaki kutuya yemeğin adını yaz."],["👨‍🍳","Adım adım pişir","Tarifi açınca “Adım adım pişir”e bas. Tek tek adımları gösterir, istersen sesli okur."],["🛒","Listeme ekle","Eksik malzemeleri tek dokunuşla alışveriş listene ekle."]],i=0;
+  var o=document.createElement("div");o.id="nuTour";o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px";
+  function draw(){var p=P[i];o.innerHTML='<div style="background:var(--paper,#fff);color:var(--ink,#111);border-radius:22px;padding:22px;width:100%;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,.3);font-family:inherit"><div style="font-size:44px">'+p[0]+'</div><div style="font-size:20px;font-weight:700;margin:6px 0">'+p[1]+'</div><div style="font-size:16px;line-height:1.4;opacity:.8">'+p[2]+'</div><div style="display:flex;gap:10px;margin-top:18px"><button id="nuTS" style="flex:1;padding:12px;border:0;border-radius:12px;background:#e5e5ea;color:#111;font-size:16px">Geç</button><button id="nuTN" style="flex:2;padding:12px;border:0;border-radius:12px;background:#0a84ff;color:#fff;font-size:16px;font-weight:600">'+(i<P.length-1?"İleri ("+(i+1)+"/"+P.length+")":"Başlayalım")+'</button></div></div>';
+   function end(){try{localStorage.sefTour="1"}catch(e){}o.remove()}
+   o.querySelector("#nuTS").onclick=end;o.querySelector("#nuTN").onclick=function(){if(i<P.length-1){i++;draw()}else end()}}
+  draw();document.body.appendChild(o)}
+setTimeout(tourMaybe,1500);
+[2500,5000,9000].forEach(function(ms){setTimeout(function(){try{if(localStorage.sefRecent&&!document.querySelector(".nuDev")&&document.querySelector(".nuHome")&&window.__nuRender)window.__nuRender()}catch(e){}},ms)});
 function renderHome(){
   var d=$("dashboard");if(!d)return;
   var h=d.querySelector(".nuHome");if(!h){h=document.createElement("div");h.className="nuHome";d.insertBefore(h,d.firstChild)}
@@ -7823,9 +7916,9 @@ function renderHome(){
    +'<form class="nuAsk2" id="nuAsk"><input id="nuQ" type="text" placeholder="Ne arıyorsun? Yaz ya da söyle" autocomplete="off" enterkeyhint="search"><button type="button" id="nuMic" aria-label="Konuşarak bul">🎤</button></form>'
    +'<div class="nuHint">Örnek: “mercimek çorbası”, “alışveriş listem”, “menü planla”</div>'
    +(function(){try{return todayHtml()}catch(e){return ""}})()
-   +(function(){try{return window.sefFunHome?sefFunHome():""}catch(e){return ""}})()
+   +(function(){try{return devamHtml()}catch(e){return ""}})()
    ;
-  var HG=[["Reçete",["library","recipeManage","specialCreator","video","pantryFinder","mSec"]],
+  var HG=[["Tarif",["library","recipeManage","specialCreator","video","pantryFinder","mSec"]],
    ["Yemek yapmayı öğren",["ogren","corba","mEt","mSebze","mTane","mHamur","spiceGuide","sauce","mTuz","mQuiz"]],
    ["Planla ve alışveriş",["menu","shop","__menushop","__prep"]],
    ["Mutfak rehberi ve araçlar",["__rehber","__olcu","notebook"]]];
@@ -7833,15 +7926,28 @@ function renderHome(){
    ["Depo ve tedarik",["depo","tedarik","gider","skt"]],
    ["Catering",["sevkiyat","takvim","rezerv","qrmenu","musteri","menumuh"]],
    ["Hijyen ve günlük işler",["safety","gunluk","mise","prep","vardiya","israf","uretKayit","quality","numune","bakim","belge","haftalik"]]]);
+  var more='';
   HG.forEach(function(g,gi){
-    var arr=g[1].filter(visible).map(function(id){return [id,icon(id),label(id),sub(id)]});
-    s+=grp(g[0],arr,gi*2);
+    var EVN={library:["Tüm tarifler","Ara, bul, aç"],recipeManage:["Kendi tariflerim","Ekle ve düzenle"],specialCreator:["Kendi yemeğimi oluştur","Kendi fikrinle yemek yap"],mSec:["Ne yesem?","Karar veremiyorsan yardım eder"],corba:["Çorba nasıl yapılır?","Püf noktalarıyla"],mEt:["Et ve tavuk nasıl pişer?","Yöntemler ve süreler"],mSebze:["Sebze nasıl pişer?","Doğru pişirme"],mTane:["Pilav ve bakliyat","Su ve süre oranları"],mHamur:["Hamur ve sos","Temel tarifler"],sauce:["Soslar ve teknikler","Sosun püf noktaları"],mTuz:["Ne kadar tuz atmalıyım?","Tuz hesaplayıcı"],mQuiz:["Bilgini dene","Kısa sınav"],menu:["Menü planla","Günlük ve haftalık"],shop:["Alışveriş listem","Almam gerekenler"],__menushop:["Menümün alışveriş listesi","Menüdeki malzemeleri listeye ekle"],__prep:["Hafta hazırlığı","Önceden yapılacaklar"],__rehber:["Mutfak rehberi","Yemek bozulursa, ölçüler, saklama"],notebook:["Defterim","Notların"],backup:["Verilerimi yedekle","Telefon değişirse kaybolmasın"]};
+    var arr=g[1].filter(visible).map(function(id){var n=(mode!=="pro"&&EVN[id])||null;return [id,icon(id),n?n[0]:label(id),n?n[1]:sub(id)]});
+    more+=grp(g[0],arr,gi*2);
   });
-  var th=themePref();s+='<div class="nuCap">Görünüm</div><div class="nuG"><div class="nuSeg" id="nuTh">'+[["light","☀️ Açık"],["dark","🌙 Koyu"],["auto","Otomatik"]].map(function(x){return '<button type="button" data-th="'+x[0]+'" class="'+(th===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></div>';
-  s+=grp("Uygulama",(isStandalone()?[]:[["__install","📲","Ana ekrana ekle","Uygulama gibi aç"]]).concat([["__share","📤","Uygulamayı paylaş","Bir yakınına gönder"]]).concat(["backup","community","admin"].filter(visible).map(function(id){return [id,icon(id),label(id),sub(id)]})),5);
-  s+='<button type="button" class="nuAll2" id="nuAll">Tüm bölümleri gör</button>';
+  var th=themePref();more+='<div class="nuCap">Görünüm</div><div class="nuG"><div class="nuSeg" id="nuTh">'+[["light","☀️ Açık"],["dark","🌙 Koyu"],["auto","Otomatik"]].map(function(x){return '<button type="button" data-th="'+x[0]+'" class="'+(th===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></div>';
+  more+=grp("Uygulama",(isStandalone()?[]:[["__install","📲","Ana ekrana ekle","Uygulama gibi aç"]]).concat([["__share","📤","Uygulamayı paylaş","Bir yakınına gönder"]]).concat(["backup","community","admin"].filter(visible).map(function(id){return [id,icon(id),label(id),sub(id)]})),5);
+  var BIGEV=[["library","📖","Tarif bul"],["ogren","🎓","Yemek yapmayı öğren"],["pantryFinder","🥕","Elimdekiyle ne pişirsem?"],["menu","📅","Menü planla"],["shop","🛒","Alışveriş listem"],["recipeManage","➕","Kendi tarifimi ekle"]];
+  var BIGPRO=[["library","📖","Tarifler"],["production","🏭","Üretim"],["menu","📅","Menü planla"],["maliyet","💰","Maliyet"],["depo","📦","Depo"],["safety","🧼","Hijyen"]];
+  var bigs=(mode==="pro"?BIGPRO:BIGEV).filter(function(t){return visible(t[0])});
+  var bigHtml='<div class="nuBig">'+bigs.map(function(t){return '<button type="button" data-go="'+t[0]+'"><i>'+t[1]+'</i>'+E(t[2])+'</button>'}).join("")+'</div>';
+  var um=(mode==="pro")?"pro":"ev";
+  more+='<div class="nuCap">Kullanım şekli</div><div class="nuG"><div class="nuMode" id="nuModeSw"><button type="button" data-mode="ev" class="'+(um==="ev"?"on":"")+'">🏠 Ev</button><button type="button" data-mode="pro" class="'+(um==="pro"?"on":"")+'">👨‍🍳 İş mutfağı</button></div></div>';
+  var moreOpen=!!window.__nuMoreOpen;
+  s+=bigHtml+(function(){try{return window.sefFunHome?sefFunHome():""}catch(e){return ""}})()+'<details class="nuMore" id="nuMore"'+(moreOpen?' open':'')+'><summary>Daha fazla bölüm</summary>'+more+'</details>';
+
   h.innerHTML=s;
+  (function(){var m=$("nuMore");if(m)m.addEventListener("toggle",function(){window.__nuMoreOpen=m.open})})();
   h.onclick=function(e){
+    var ms=e.target.closest("#nuModeSw [data-mode]");if(ms){try{localStorage.setItem("sefUseMode",ms.dataset.mode)}catch(x){}location.reload();return}
+    if(e.target.closest("#nuMore>summary")){setTimeout(function(){var m=$("nuMore");window.__nuMoreOpen=!!(m&&m.open)},0)}
     var tb=e.target.closest("[data-th]");if(tb){try{localStorage.setItem("sefTheme",tb.dataset.th)}catch(x){}applyTheme();renderHome();return}
     var rb=e.target.closest("[data-rid]");if(rb){go("library");showRecipe(rb.dataset.rid);return}
     var g=e.target.closest("[data-go]");if(g){openTab(g.dataset.go);return}
@@ -8263,6 +8369,7 @@ function safeHome(){
 }
 function init(){
   [applyTheme,mountNav,mountFab,mountBar,rebuildMore].forEach(function(fn){try{fn()}catch(e){console.warn("init",e)}});safeHome();
+  (function(){var dd=$("dashboard");if(!dd)return;var tm=0;new MutationObserver(function(){if(tm)return;if(!dd.querySelector(":scope > .nuHome")){tm=setTimeout(function(){tm=0;if(!dd.querySelector(":scope > .nuHome"))safeHome()},30)}}).observe(dd,{childList:true})})();
   [800,2500].forEach(function(ms){setTimeout(function(){var h=document.querySelector(".nuHome");if(!h||!h.querySelector(".nuR"))safeHome()},ms)});
   [1500,4000,8000].forEach(function(ms){setTimeout(function(){var q=document.getElementById("nuQ");if(q&&(q.value||document.activeElement===q))return;if(!document.getElementById("nuToday")&&todayMenu())renderHome()},ms)});
   new MutationObserver(function(){renderHome()}).observe(document.body,{attributes:true,attributeFilter:["data-mode"]});
@@ -8277,7 +8384,6 @@ window.addEventListener("load",function(){setTimeout(function(){__done=0;initOnc
 <script>(function(){document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#libMore");if(!b)return;e.preventDefault();window.__libN=(window.__libN||60)+60;var y=window.scrollY;try{renderLibrary()}catch(x){}window.scrollTo(0,y)});
 try{var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting&&x.target.id==="libMore"&&!window.__libBusy){window.__libBusy=1;setTimeout(function(){window.__libBusy=0},400);x.target.click()}})},{rootMargin:"600px"});
 new MutationObserver(function(){var m=document.getElementById("libMore");if(m&&m.dataset.io!=="1"){m.dataset.io="1";io.observe(m)}}).observe(document.getElementById("recipeCards")||document.body,{childList:true})}catch(e){}})()</script>
-
 <style id="nuFunCss">
 .nuFun{margin:14px 0 6px}
 .nuMas{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 1px 0 rgba(0,0,0,.04)}
