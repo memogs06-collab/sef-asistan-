@@ -6393,7 +6393,16 @@ function renderAdmin(){
 }
 
 /* ---------- Yapay zekâ ile tarif ---------- */
-window.sefAuthFetch=async function(path){var s=await sb.auth.getSession(),tok=s.data&&s.data.session&&s.data.session.access_token;return fetch((CFG.API_BASE||"")+path,{headers:{Authorization:"Bearer "+tok}})};
+window.sefAuthFetch=async function(path){
+  async function getTok(force){if(!sb)return null;var s=await sb.auth.getSession(),ss=s.data&&s.data.session;
+    if(force||!ss||(ss.expires_at&&ss.expires_at*1000<Date.now()+60000)){try{var r=await sb.auth.refreshSession();ss=(r.data&&r.data.session)||ss}catch(e){}}
+    return ss&&ss.access_token}
+  function call(t){return fetch((CFG.API_BASE||"")+path,{headers:{Authorization:"Bearer "+t}})}
+  var t=await getTok(false);
+  if(!t)throw new Error("Giriş yapman gerekiyor (oturum bulunamadı). Hesabına giriş yapıp tekrar dene");
+  var res=await call(t);
+  if(res.status===401){var t2=await getTok(true);if(!t2)throw new Error("Oturumun süresi dolmuş. Çıkış yapıp yeniden giriş yap");if(t2!==t)res=await call(t2)}
+  return res};
 var aiRecipe=null;
 async function aiGenerate(){
   var istek=$("aiReq").value.trim();if(istek.length<3){$("aiOut").innerHTML='<div class="note warn">Ne tarif istediğini yaz.</div>';return}
@@ -6927,7 +6936,7 @@ function ckRender(){
   var ov=$("ckOv");
   $("ckX").onclick=ckClose;
   $("ckP").onclick=function(){if(CK.i>0){CK.i--;ckRender();ov.scrollTop=0}};
-  $("ckN").onclick=function(){if(CK.i<n-1){CK.i++;ckRender();ov.scrollTop=0}else ckClose()};
+  $("ckN").onclick=function(){if(CK.i<n-1){CK.i++;ckRender();ov.scrollTop=0}else{try{window.sefFunDone&&window.sefFunDone(CK.id)}catch(e){}ckClose()}};
   [].forEach.call(ov.querySelectorAll("[data-ckt]"),function(b){b.onclick=function(){var x=times[+b.dataset.ckt];CK.tm.push({label:"Adım "+(CK.i+1)+" · "+x.label,end:Date.now()+x.sec*1000,fired:false});ckRender()}});
   [].forEach.call(ov.querySelectorAll("[data-rm]"),function(b){b.onclick=function(){CK.tm.splice(+b.dataset.rm,1);ckRender()}});
   [].forEach.call(ov.querySelectorAll("input[data-ix]"),function(c){c.onchange=function(){CK.chk[c.dataset.ix]=c.checked;c.parentNode.classList.toggle("on",c.checked)}});
@@ -7025,37 +7034,107 @@ window.lbOpen=lbOpen;
 
 /* ---------- Tarif kartı (resim olarak paylaş) ---------- */
 function cardCanvas(r){
-  var W=1080,P=64,c=document.createElement("canvas"),x=c.getContext("2d");
-  var ings=(r.ingredients||[]).map(function(i){var q=String(i[1]==null?"":i[1]).trim(),u=String(i[2]||"").trim();return "• "+i[0]+(q?": "+q+(u?" "+u:""):"")});
-  var sts=steps(r).map(function(s,i){return (i+1)+". "+s});
-  function wrap(t,font,maxw){x.font=font;var w=t.split(/\s+/),l=[],cur="";w.forEach(function(a){var tt=cur?cur+" "+a:a;if(x.measureText(tt).width>maxw&&cur){l.push(cur);cur=a}else cur=tt});if(cur)l.push(cur);return l}
-  var FT="700 56px sans-serif",FH="700 38px sans-serif",FB="32px sans-serif",LH=44;
-  var tl=wrap(r.name||"Tarif",FT,W-2*P);
-  var blocks=[];
-  blocks.push(["Malzemeler ("+(r.base||"")+" porsiyon)",ings.reduce(function(a,t){return a.concat(wrap(t,FB,W-2*P))},[])]);
-  blocks.push(["Yapılışı",sts.reduce(function(a,t){return a.concat(wrap(t,FB,W-2*P),[""])},[]).slice(0,-1)]);
-  var H=P+tl.length*70+30;blocks.forEach(function(b){H+=70+b[1].length*LH+20});H+=120;
-  c.width=W;c.height=Math.max(H,600);
-  x.fillStyle="#14213a";x.fillRect(0,0,W,c.height);
-  x.fillStyle="#c59655";x.fillRect(0,0,W,14);
-  x.fillStyle="#fff";x.font=FT;x.textBaseline="top";var y=P;tl.forEach(function(t){x.fillText(t,P,y);y+=70});y+=10;
-  blocks.forEach(function(b){x.fillStyle="#c59655";x.font=FH;x.fillText(b[0],P,y);y+=58;x.fillStyle="#f3efe6";x.font=FB;b[1].forEach(function(t){x.fillText(t,P,y);y+=LH});y+=32});
-  x.fillStyle="#c59655";x.fillRect(P,c.height-96,W-2*P,2);
-  x.font="28px sans-serif";x.fillStyle="#c9c2b0";x.fillText("Profesyonel Şef Asistanı · sefasistan.com.tr",P,c.height-70);
-  return c;
+  var W=1080,P=56,IW=W-2*P;
+  var al=[],mc=[];try{al=recipeAllergens(r)||[]}catch(e){}try{mc=recipeMayContain(r)||[]}catch(e){}
+  var sts=[];try{sts=steps(r)||[]}catch(e){}
+  var ing=(r.ingredients||[]).map(function(i){var q=i[1],n=Number(q);var qs=(q===null||q===undefined||q==="")?"":(isNaN(n)?String(q):String(Math.round(n*100)/100).replace(".",","));return [String(i[0]),(qs+" "+String(i[2]||"")).trim()]});
+  var cv=document.createElement("canvas"),x=cv.getContext("2d");
+  function wrap(t,font,maxw){x.font=font;var w=String(t).split(/\s+/),l=[],cur="";w.forEach(function(a){var tt=cur?cur+" "+a:a;if(x.measureText(tt).width>maxw&&cur){l.push(cur);cur=a}else cur=tt});if(cur)l.push(cur);return l}
+  var SANS="-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
+  var C={navy:"#14213a",gold:"#c59655",paper:"#fbf7ef",ink:"#1d2433",mut:"#6b7385",line:"#e3dac8",row:"#f3ecdd",warn:"#fdeceb",warnT:"#a8362d"};
+  function run(draw){ // draw=false ise yalnızca yüksekliği ölç
+    var y=0;
+    function T(t,font,color,xx,yy,al){if(!draw)return;x.font=font;x.fillStyle=color;x.textAlign=al||"left";x.textBaseline="top";x.fillText(t,xx,yy)}
+    function R(col,xx,yy,w,h,rad){if(!draw)return;x.fillStyle=col;x.beginPath();if(x.roundRect)x.roundRect(xx,yy,w,h,rad||0);else x.rect(xx,yy,w,h);x.fill()}
+    // Başlık bandı
+    var tl=wrap(r.name||"Tarif","800 64px "+SANS,IW);
+    var hh=70+(r.cat?60:0)+tl.length*78+((r.aliases&&r.aliases.length)?44:0)+120;
+    R(C.navy,0,0,W,hh);R(C.gold,0,0,W,12);
+    y=52;
+    var meta=[r.cat,r.sub].filter(Boolean).join(" · ");
+    if(meta){x.font="700 26px "+SANS;var mw=draw?x.measureText(meta.toUpperCase()).width+40:0;R("rgba(197,150,85,.22)",P,y,mw,46,23);T(meta.toUpperCase(),"700 26px "+SANS,"#e8c48a",P+20,y+9);y+=70}
+    tl.forEach(function(t){T(t,"800 64px "+SANS,"#ffffff",P,y);y+=78});
+    if(r.aliases&&r.aliases.length){var an="Diğer adı: "+[].concat(r.aliases).join(", ");wrap(an,"28px "+SANS,IW).slice(0,1).forEach(function(t){T(t,"italic 28px "+SANS,"#c9c2b0",P,y+4)});y+=44}
+    // Bilgi çipleri
+    var chips=[["PORSİYON",String(r.base||1)],["MALZEME",String(ing.length)],["ADIM",String(sts.length)]];
+    if(r.id)chips.push(["KOD",String(r.id)]);
+    var cw=(IW-(chips.length-1)*14)/chips.length,cy=y+14;
+    chips.forEach(function(c,i){var cx=P+i*(cw+14);R("rgba(255,255,255,.08)",cx,cy,cw,84,16);T(c[0],"700 20px "+SANS,"#c9c2b0",cx+cw/2,cy+12,"center");
+      var f=c[1].length>9?"700 26px "+SANS:"800 38px "+SANS;T(c[1],f,"#fff",cx+cw/2,cy+(c[1].length>9?40:34),"center")});
+    y=hh;
+    R(C.paper,0,y,W,3000);
+    y+=44;
+    // Alerjen kutusu
+    var alt=al.length?"⚠ ALERJEN: "+al.join(", "):"Beyan edilen alerjen yok";
+    if(mc&&mc.length)alt+="   İz: "+mc.join(", ");
+    var all=wrap(alt,"700 27px "+SANS,IW-48),ah=all.length*38+32;
+    R(al.length?C.warn:"#eef5ec",P,y,IW,ah,16);
+    all.forEach(function(t,i){T(t,"700 27px "+SANS,al.length?C.warnT:"#3b6b3a",P+24,y+16+i*38)});
+    y+=ah+44;
+    function H2(t){T(t.toUpperCase(),"800 30px "+SANS,C.gold,P,y);R(C.gold,P,y+44,70,4,2);y+=72}
+    // Malzemeler
+    H2("Malzemeler"+(r.base?" · "+r.base+" porsiyon":""));
+    ing.forEach(function(it,i){
+      var nl=wrap(it[0],"30px "+SANS,IW-330),rh=Math.max(1,nl.length)*40+22;
+      R(i%2?C.paper:C.row,P,y,IW,rh,10);
+      nl.forEach(function(t,k){T(t,"30px "+SANS,C.ink,P+22,y+11+k*40)});
+      T(it[1],"700 30px "+SANS,C.navy,W-P-22,y+11,"right");
+      y+=rh;
+    });
+    y+=46;
+    // Yapılışı
+    H2("Yapılışı");
+    sts.forEach(function(s,i){
+      var t=String(s).replace(/\s+/g," ").trim(),title="",body=t,m=t.match(/^([^:]{3,42}):\s+(.*)$/);
+      if(m){title=m[1];body=m[2]}
+      var tx=P+84,tw=IW-84;
+      var bl=wrap(body,"29px "+SANS,tw),sh=(title?42:0)+bl.length*42+30;
+      R(C.gold,P,y+4,56,56,28);T(String(i+1),"800 28px "+SANS,"#fff",P+28,y+17,"center");
+      var yy=y;if(title){T(title,"800 30px "+SANS,C.navy,tx,yy+4);yy+=42}
+      bl.forEach(function(l,k){T(l,"29px "+SANS,C.ink,tx,yy+4+k*42)});
+      y+=Math.max(sh,70);
+      if(i<sts.length-1&&draw){x.fillStyle=C.line;x.fillRect(tx,y-14,tw,2)}
+    });
+    y+=26;
+    // Püf noktası
+    if(r.tips){
+      var tp=wrap(String(r.tips),"28px "+SANS,IW-56),th=tp.length*40+88;
+      R("#fff4dc",P,y,IW,th,18);R(C.gold,P,y,10,th,5);
+      T("💡 ŞEFİN NOTU","800 26px "+SANS,"#8a5a12",P+34,y+20);
+      tp.forEach(function(l,k){T(l,"28px "+SANS,C.ink,P+34,y+62+k*40)});
+      y+=th+40;
+    }
+    // Alt bilgi
+    if(draw){x.fillStyle=C.line;x.fillRect(P,y,IW,2)}
+    T("Profesyonel Şef Asistanı · sefasistan.com.tr","26px "+SANS,C.mut,W/2,y+24,"center");
+    T(new Date().toLocaleDateString("tr-TR"),"22px "+SANS,"#9aa1b0",W/2,y+62,"center");
+    return y+110;
+  }
+  cv.width=W;cv.height=800;var H=Math.ceil(run(false));
+  var sc=H*2>12000?1.4:2;
+  cv.width=W*sc;cv.height=H*sc;x=cv.getContext("2d");x.scale(sc,sc);
+  x.fillStyle=C.paper;x.fillRect(0,0,W,H);
+  run(true);
+  return cv;
 }
 function cardOpen(id){
   var r=rec(id);if(!r)return;var cv;
-  try{cv=cardCanvas(r)}catch(e){alert("Kart hazırlanamadı");return}
-  var fname=String(r.name||"tarif").toLocaleLowerCase("tr").replace(/[^a-z0-9çğıöşü]+/g,"-")+".png";
+  try{cv=cardCanvas(r)}catch(e){alert("Kart hazırlanamadı: "+(e&&e.message||e));return}
+  var fname=String(r.name||"tarif").toLocaleLowerCase("tr").replace(/[^a-z0-9çğıöşü]+/g,"-").replace(/^-|-$/g,"")+"-tarif-karti.png";
   cv.toBlob(function(b){
-    if(!b)return;
-    var file;try{file=new File([b],fname,{type:"image/png"})}catch(e){}
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:r.name}).catch(function(){});return}
-    var url=URL.createObjectURL(b),o=document.createElement("div");o.id="ckCardOv";
-    o.style.cssText="position:fixed;inset:0;z-index:200;background:rgba(10,15,25,.92);overflow:auto;padding:16px;text-align:center";
-    o.innerHTML='<div style="color:#fff;font-weight:700;margin-bottom:10px">Kartı basılı tutup kaydedebilir ya da aşağıdan indirebilirsin</div><img src="'+url+'" alt="Tarif kartı" style="max-width:100%;border-radius:12px"><div style="margin:14px 0"><a href="'+url+'" download="'+E(fname)+'" style="display:inline-block;padding:14px 20px;background:#c59655;color:#142132;border-radius:12px;font-weight:800;text-decoration:none">⬇️ İndir</a> <button type="button" id="ckCardX" style="padding:14px 20px;border-radius:12px;border:0;font-weight:800">Kapat</button></div>';
-    document.body.appendChild(o);$("ckCardX").onclick=function(){o.remove();URL.revokeObjectURL(url)};
+    if(!b){alert("Kart oluşturulamadı");return}
+    var url=URL.createObjectURL(b);
+    function dl(){var a=document.createElement("a");a.href=url;a.download=fname;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
+    var o=document.createElement("div");o.id="ckCardOv";
+    o.style.cssText="position:fixed;inset:0;z-index:200;background:rgba(10,15,25,.94);overflow:auto;padding:16px;text-align:center";
+    var bs="display:inline-block;margin:6px;padding:14px 20px;border:0;border-radius:12px;font-weight:800;font-size:16px";
+    o.innerHTML='<div style="color:#fff;font-weight:700;margin-bottom:10px">✅ Kart indirildi ('+E(fname)+')<div style="font-weight:400;font-size:13px;opacity:.8;margin-top:4px">Telefonda: Dosyalar › İndirilenler (ya da Galeri). İndirme başlamadıysa aşağıdaki düğmeye bas.</div></div>'
+      +'<div style="position:sticky;top:0;padding:6px 0;background:rgba(10,15,25,.94);z-index:2"><button type="button" id="ckCardDl" style="'+bs+';background:#c59655;color:#142132">⬇️ Resmi indir</button><button type="button" id="ckCardX" style="'+bs+';background:#26334d;color:#fff">Kapat</button></div>'
+      +'<img src="'+url+'" alt="Tarif kartı" style="max-width:100%;border-radius:12px;margin-top:10px">';
+    document.body.appendChild(o);
+    $("ckCardX").onclick=function(){o.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000)};
+    $("ckCardDl").onclick=dl;
+    dl();
   },"image/png");
 }
 
@@ -7729,6 +7808,7 @@ function soakHint(){var m=todayMenu(1);if(!m)return"";var o=[];m.rs.forEach(func
   var u={};o=o.filter(function(x){return u[x]?0:(u[x]=1)});return o.length?'<div class="sm" style="margin-top:10px;font-weight:700">⏰ Bu akşam suya yatır (yarın için): '+o.map(E).join(", ")+'</div>':""}
 function todayHtml(){var m=todayMenu();if(!m){var sh=soakHint();return sh?'<div class="nuH">Hatırlatma</div><div class="nuRes">'+sh+'</div>':""}
   return '<div class="nuH">Bugünün menüsü</div><div class="nuRes" id="nuToday"><div class="sm">'+E(m.src)+'</div>'+m.rs.map(function(r){return '<button type="button" class="nuChipR" data-rid="'+E(r.id)+'" style="display:block;width:100%;text-align:left;margin-top:8px;padding:12px;border:1px solid #e6d9c3;background:#fff;border-radius:12px;font-size:16px;font-weight:700">🍽️ '+E(r.name)+'</button>'}).join("")+soakHint()+'</div>'}
+window.__nuRender=function(){renderHome()};
 function renderHome(){
   var d=$("dashboard");if(!d)return;
   var h=d.querySelector(".nuHome");if(!h){h=document.createElement("div");h.className="nuHome";d.insertBefore(h,d.firstChild)}
@@ -7743,6 +7823,7 @@ function renderHome(){
    +'<form class="nuAsk2" id="nuAsk"><input id="nuQ" type="text" placeholder="Ne arıyorsun? Yaz ya da söyle" autocomplete="off" enterkeyhint="search"><button type="button" id="nuMic" aria-label="Konuşarak bul">🎤</button></form>'
    +'<div class="nuHint">Örnek: “mercimek çorbası”, “alışveriş listem”, “menü planla”</div>'
    +(function(){try{return todayHtml()}catch(e){return ""}})()
+   +(function(){try{return window.sefFunHome?sefFunHome():""}catch(e){return ""}})()
    ;
   var HG=[["Reçete",["library","recipeManage","specialCreator","video","pantryFinder","mSec"]],
    ["Yemek yapmayı öğren",["ogren","corba","mEt","mSebze","mTane","mHamur","spiceGuide","sauce","mTuz","mQuiz"]],
@@ -8196,5 +8277,156 @@ window.addEventListener("load",function(){setTimeout(function(){__done=0;initOnc
 <script>(function(){document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#libMore");if(!b)return;e.preventDefault();window.__libN=(window.__libN||60)+60;var y=window.scrollY;try{renderLibrary()}catch(x){}window.scrollTo(0,y)});
 try{var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting&&x.target.id==="libMore"&&!window.__libBusy){window.__libBusy=1;setTimeout(function(){window.__libBusy=0},400);x.target.click()}})},{rootMargin:"600px"});
 new MutationObserver(function(){var m=document.getElementById("libMore");if(m&&m.dataset.io!=="1"){m.dataset.io="1";io.observe(m)}}).observe(document.getElementById("recipeCards")||document.body,{childList:true})}catch(e){}})()</script>
+
+<style id="nuFunCss">
+.nuFun{margin:14px 0 6px}
+.nuMas{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.nuMas .av{font-size:34px;line-height:1;flex:none}
+.nuMas .tx{flex:1;min-width:0}
+.nuMas .nm{font-weight:800;font-size:13px;color:#8e8e93;margin-bottom:2px}
+.nuMas .bb{font-size:15px;line-height:1.4;color:#1c1c1e}
+.nuMas .st{margin-top:8px;font-size:13px;font-weight:700;color:#0a84ff}
+.nuFT{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.nuFT button{border:0;border-radius:16px;background:#fff;padding:14px 6px;font-weight:700;font-size:13.5px;color:#1c1c1e;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.nuFT button i{font-style:normal;font-size:28px}
+#funOv{position:fixed;inset:0;z-index:300;background:rgba(10,15,25,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#funOv .bx{background:#fff;color:#111;border-radius:22px;max-width:420px;width:100%;max-height:88vh;overflow:auto;padding:20px;text-align:center;font:16px/1.45 -apple-system,Segoe UI,Roboto,sans-serif}
+#funOv h3{margin:0 0 8px;font-size:21px}
+#funOv .big{font-size:26px;font-weight:800;margin:10px 0}
+#funOv .sm{font-size:13.5px;color:#6b7385}
+#funOv .b{display:block;width:100%;border:0;border-radius:12px;padding:14px;margin-top:10px;font-weight:800;font-size:16px;background:#0a84ff;color:#fff}
+#funOv .b.g{background:#eceef3;color:#111}
+#funOv .op{display:block;width:100%;text-align:left;border:2px solid #e3e6ee;background:#fff;color:#111;border-radius:12px;padding:13px;margin-top:9px;font-size:16px}
+#funOv .op.ok{border-color:#34c759;background:#e8f8ec}#funOv .op.no{border-color:#ff453a;background:#fdeceb}
+#funOv .bd{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+#funOv .bg{border-radius:14px;padding:12px 6px;background:#f4f5f8;font-size:13px;font-weight:700}
+#funOv .bg.off{opacity:.38;filter:grayscale(1)}#funOv .bg i{display:block;font-style:normal;font-size:30px}
+#funConf{position:fixed;inset:0;z-index:310;pointer-events:none}
+html.nuDark .nuMas,html.nuDark .nuFT button{background:#1c1c1f;color:#f2f2f7}html.nuDark .nuMas .bb{color:#f2f2f7}
+html.nuDark #funOv .bx{background:#1c1c1f;color:#f2f2f7}html.nuDark #funOv .op{background:#26262b;color:#f2f2f7;border-color:#34343a}html.nuDark #funOv .b.g,html.nuDark #funOv .bg{background:#26262b;color:#f2f2f7}
+@media print{.nuFun,#funOv,#funConf{display:none!important}}
+</style>
+<script id="nuFunJs">
+(function(){
+  var KEY="sefFun";
+  function ld(){try{var o=JSON.parse(localStorage.getItem(KEY)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}}
+  function sv(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+  function ds(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  var S=ld();S.pts=S.pts||0;S.days=S.days||[];S.cooked=S.cooked||{};S.total=S.total||0;S.qOk=S.qOk||0;S.qAll=S.qAll||0;S.badges=S.badges||{};S.best=S.best||0;
+  function streak(){var set={};S.days.forEach(function(x){set[x]=1});var n=0,d=new Date();if(!set[ds(d)])d.setDate(d.getDate()-1);while(set[ds(d)]){n++;d.setDate(d.getDate()-1)}return n}
+  /* günlük giriş */
+  (function(){var t=ds();if(S.days.indexOf(t)<0){S.days.push(t);S.days=S.days.slice(-400);S.pts+=2}var st=streak();if(st>S.best)S.best=st;sv(S)})();
+  var BADGES=[
+   {id:"ilk",i:"🍳",n:"İlk yemek",d:"1 tarifi bitir",f:function(){return S.total>=1}},
+   {id:"bes",i:"🥘",n:"Beş yemek",d:"5 tarif bitir",f:function(){return S.total>=5}},
+   {id:"yirmi",i:"👨‍🍳",n:"Usta şef",d:"20 tarif bitir",f:function(){return S.total>=20}},
+   {id:"corba",i:"🍲",n:"Çorba ustası",d:"5 çorba pişir",f:function(){return cc(/çorba/i)>=5}},
+   {id:"et",i:"🥩",n:"Et ustası",d:"5 et yemeği pişir",f:function(){return cc(/^et |et yemek|tavuk|kebap|köfte/i)>=5}},
+   {id:"tatli",i:"🍰",n:"Tatlı canavarı",d:"5 tatlı pişir",f:function(){return cc(/tatlı|tatli/i)>=5}},
+   {id:"bilge",i:"🧠",n:"Bilge şef",d:"10 doğru cevap",f:function(){return S.qOk>=10}},
+   {id:"s3",i:"🔥",n:"3 gün seri",d:"3 gün üst üste gir",f:function(){return S.best>=3}},
+   {id:"s7",i:"🏆",n:"7 gün seri",d:"7 gün üst üste gir",f:function(){return S.best>=7}},
+   {id:"s30",i:"👑",n:"30 gün seri",d:"30 gün üst üste gir",f:function(){return S.best>=30}}
+  ];
+  function cc(re){var n=0;for(var k in S.cooked)if(re.test(k))n+=S.cooked[k];return n}
+  function checkBadges(){var nw=[];BADGES.forEach(function(b){if(!S.badges[b.id]&&b.f()){S.badges[b.id]=ds();nw.push(b)}});sv(S);return nw}
+  checkBadges();
+  var TIPS=["Soğanı tuzla kavurursan suyunu daha çabuk salar, pembeleşmesi hızlanır.","Eti kesmeden önce dinlendirmek suyunun içinde kalmasını sağlar.","Makarna suyuna tuzu su kaynayınca, makarnadan önce at.","Bıçağın keskin olması en güvenli bıçaktır. Körlük kaza getirir.","Yumurta akını çırparken kabın hiç yağlı olmaması gerek.","Domates salçasını yağda kavurmak çiğ tadını alır.","Patates kızartmasını çıtır yapmak için suda bekletip iyice kurula.","Kuru baklagilleri bir gece ıslatmak pişme süresini kısaltır.","Beyaz peynirin tuzunu azaltmak için bir süre suda beklet.","Et kavururken tencereyi doldurma. Et su salar ve haşlanır.","Maydanozu yıkayıp kurulayıp kapalı kapta saklarsan daha uzun dayanır.","Biftek dilimlerken liflere dik kes, daha yumuşak olur.","Mutfakta en güzel baharat sabırdır. (Ama tuz da şart.)","Şef esprisi: En iyi tarif, 'tuzuna göre' yazan tariftir. Kimse nasıl olduğunu bilmez.","Tavuk çiğ tahtasını salata tahtasıyla karıştırma. İkisine ayrı tahta ayır.","Haşlanmış yumurtayı soğuk suya alırsan kabuğu kolay soyulur.","Pişmiş yemeği 2 saatten fazla dışarıda bırakma.","Buzdolabı en fazla +4 °C, dondurucu -18 °C olmalı.","Ellerini en az 20 saniye sabunla yıka.","Mise en place: pişirmeden önce her şeyi hazırla, sonra rahat rahat pişir.","Şef esprisi: Mutfakta herkes şef olmak ister ama bulaşığı kimse istemez.","Zeytinyağlıları oda sıcaklığında ya da soğuk servis etmek lezzeti öne çıkarır.","Yağ yeterince ısınmadan kızartmaya başlama. Yemek yağı çeker, çıtır olmaz.","Yeşil sebzeyi kısa haşlayıp buzlu suya atarsan rengi canlı kalır.","Tavuk, içi 74 °C'ye ulaşınca güvenle pişmiştir.","Şef esprisi: Diyet yarın başlar. Bu tarif bugün.","Hamur için su ılık olmalı. Çok sıcak su mayayı öldürür.","Dondurulmuş eti en güvenli buzdolabında çözdür.","Çorbanın tadına bakmak şefin en büyük hakkıdır. Bir kaşık daha.","Her yemeğe gülümseyerek başla, tadı farklı olur."];
+  var QS=[
+   {q:"Tehlikeli sıcaklık bölgesi (mikropların hızla çoğaldığı aralık) hangisidir?",o:["0–10 °C","5–60 °C","60–100 °C","100–150 °C"],a:1,e:"5–60 °C arası mikroplar çok hızlı çoğalır. Soğuk yemeği soğuk, sıcağı sıcak tut."},
+   {q:"Tavuğun içi kaç dereceye ulaşınca güvenle pişmiş sayılır?",o:["55 °C","65 °C","74 °C","40 °C"],a:2,e:"Tavuk için güvenli iç sıcaklık 74 °C."},
+   {q:"Donmuş eti çözdürmenin en güvenli yolu hangisi?",o:["Tezgâhta bırakmak","Buzdolabında çözdürmek","Sıcak suya koymak","Güneşte bırakmak"],a:1,e:"Buzdolabında yavaş çözdürmek mikrop çoğalmasını önler."},
+   {q:"Kuru fasulye ve nohutu neden önceden ıslatırız?",o:["Rengi için","Pişme süresini kısaltmak ve daha yumuşak pişirmek için","Tuzlanması için","Kokusunu artırmak için"],a:1,e:"Islatma suyu çekirdeğe girdirir, pişmeyi hızlandırır."},
+   {q:"Beşamel sosun temel malzemeleri hangileridir?",o:["Un, tereyağı, süt","Yoğurt, sarımsak, yağ","Domates, soğan, yağ","Yumurta, limon, yağ"],a:0,e:"Beşamel: tereyağında kavrulan un ve süt."},
+   {q:"Mayonezde yağı ve suyu birbirine bağlayan (emülsiyon yapan) malzeme hangisidir?",o:["Tuz","Limon suyu","Yumurta sarısı","Sirke"],a:2,e:"Yumurta sarısındaki lesitin emülsiyon yapar."},
+   {q:"Yeşil sebzenin rengini canlı tutmak için haşladıktan sonra ne yapılır?",o:["Sıcak bırakılır","Buzlu suya alınır","Tuzlu suda bekletilir","Kapağı kapatılır"],a:1,e:"Şoklama pişmeyi durdurur ve rengi korur."},
+   {q:"Bıçak bilemek için kullanılan çelik çubuğun adı nedir?",o:["Masat","Kevgir","Maşa","Oklava"],a:0,e:"Masat, bıçağın ağzını düzeltir."},
+   {q:"Çiğ tavuğu kestiğin tahtada salata doğramak neden yanlıştır?",o:["Tahta bozulur","Çapraz bulaşma olur","Salata acı olur","Bıçak körelir"],a:1,e:"Çiğ etten mikroplar hazır yemeğe geçer. Ayrı tahta kullan."},
+   {q:"Makarna haşlanırken tuz ne zaman atılır?",o:["Su kaynayınca, makarnadan önce","Makarna piştikten sonra","Soğuk suya hiç atılmaz","Servis sırasında"],a:0,e:"Kaynayan suya tuz atılır, sonra makarna eklenir."},
+   {q:"Et kavururken tencereyi çok doldurursak ne olur?",o:["Daha lezzetli olur","Et su salar ve haşlanır","Daha çabuk pişer","Yağ az çeker"],a:1,e:"Kalabalık tencere ısıyı düşürür, et kızarmak yerine haşlanır."},
+   {q:"Ellerimizi en az kaç saniye sabunla yıkamalıyız?",o:["5","10","20","60"],a:2,e:"En az 20 saniye ovalamak önerilir."},
+   {q:"Buzdolabı sıcaklığı en fazla kaç derece olmalıdır?",o:["+4 °C","+10 °C","+15 °C","0 °C altı"],a:0,e:"Buzdolabı en fazla +4 °C olmalı."},
+   {q:"Derin dondurucunun olması gereken sıcaklık nedir?",o:["-5 °C","-10 °C","-18 °C","-40 °C"],a:2,e:"Gıdalar için standart -18 °C."},
+   {q:"Pişmiş yemek oda sıcaklığında en fazla ne kadar bekletilebilir?",o:["30 dakika","2 saat","6 saat","1 gün"],a:1,e:"Genel kural: 2 saat. Sonrasında risk artar."},
+   {q:"'Mise en place' ne demektir?",o:["Yemeği süslemek","Pişirmeden önce her şeyi hazırlamak","Yemeği dinlendirmek","Sos yapmak"],a:1,e:"Doğrama, tartma, hazırlık işlerini önceden bitirmek."},
+   {q:"'Sote' pişirme yöntemi hangisidir?",o:["Suda uzun haşlamak","Fırında yavaş pişirmek","Yüksek ateşte az yağda çevirerek hızlı pişirmek","Buharda pişirmek"],a:2,e:"Sote: hızlı, yüksek ateş, az yağ."},
+   {q:"Makarnada 'al dente' ne demektir?",o:["Çok yumuşak","Dişe gelen, hafif diri kıvam","Çiğ","Kızarmış"],a:1,e:"Al dente: ısırınca hafif direnç hisseden kıvam."},
+   {q:"'Julyen' doğrama nasıl bir kesimdir?",o:["Küp","Halka","İnce uzun çubuk","Rende"],a:2,e:"Julyen: kibrit çöpü gibi ince çubuklar."},
+   {q:"Patates kızartmasını daha çıtır yapmak için ne yapılır?",o:["Doğrayıp suda bekletip iyice kurulamak","Yağı soğuk koymak","Tuzu önce atmak","Kapak kapatmak"],a:0,e:"Nişasta gidince ve kurulanınca daha çıtır olur."},
+   {q:"Beyaz peynirin tuzunu azaltmak için ne yapılır?",o:["Fırına vermek","Bir süre suda bekletmek","Dondurmak","Yağda kızartmak"],a:1,e:"Suda bekleyince tuzunu bırakır."},
+   {q:"Mayayı en çok ne zayıflatır ya da öldürür?",o:["Ilık süt","Çok sıcak sıvı","Biraz şeker","Un"],a:1,e:"Çok sıcak sıvı mayayı öldürür. Ilık kullan."},
+   {q:"Biftek dilimlerken liflere göre nasıl kesilir?",o:["Liflere paralel","Liflere dik","Fark etmez","Çapraz doğrama"],a:1,e:"Liflere dik kesilen et daha yumuşak çiğnenir."},
+   {q:"Yumurta akını köpürtürken kapta neye dikkat edilmeli?",o:["Biraz yağ olmalı","Hiç yağ ve sarı bulaşmamalı","Sıcak olmalı","Su olmalı"],a:1,e:"Yağ köpüğü bozar."},
+   {q:"Domates salçasını yağda kavurmanın amacı nedir?",o:["Rengini açmak","Çiğ tadını almak ve aromasını artırmak","Suyunu çoğaltmak","Tuz eklemek"],a:1,e:"Kavurunca tatlanır, çiğ tadı gider."},
+   {q:"Yağ yeterince ısınmadan kızartmaya başlarsak ne olur?",o:["Daha çıtır olur","Yemek fazla yağ çeker","Daha çabuk pişer","Hiçbir şey olmaz"],a:1,e:"Soğuk yağ yemeğe işler, yemek yağlı ve ağır olur."},
+   {q:"Soğanı doğrarken gözümüzü yakan nedir?",o:["Soğanın suyu","Soğan hücrelerinden çıkan gaz","Bıçağın metali","Havadaki toz"],a:1,e:"Hücreler kesilince gözü sulandıran bir gaz çıkar."},
+   {q:"Kaynama noktası deniz seviyesinde suyun kaç derecedir?",o:["80 °C","90 °C","100 °C","120 °C"],a:2,e:"Deniz seviyesinde su 100 °C'de kaynar."},
+   {q:"Zeytinyağlı yemekler genellikle nasıl servis edilir?",o:["Çok sıcak","Oda sıcaklığında ya da soğuk","Dondurulmuş","Kızartılmış"],a:1,e:"Zeytinyağlılar soğuk ya da ılık servis edilir."}
+  ];
+  function pick(a,seed){return a[Math.abs(seed)%a.length]}
+  function dayNo(){var d=new Date();return Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate()))/86400000)}
+  function mascotHtml(){
+    var cat=(dayNo()%2===0);var who=cat?["🐱","Tarçın"]:["🐶","Karabaş"];
+    return '<div class="nuFun"><div class="nuMas"><div class="av">'+who[0]+'</div><div class="tx"><div class="nm">'+who[1]+' diyor ki:</div><div class="bb">'+esc(pick(TIPS,dayNo()))+'</div><div class="st">🔥 '+streak()+' gün seri · ⭐ '+S.pts+' puan</div></div></div>'
+     +'<div class="nuFT"><button type="button" data-fun="surpriz"><i>🎲</i>Sürpriz yemek</button><button type="button" data-fun="soru"><i>🧠</i>Günün sorusu</button><button type="button" data-fun="rozet"><i>🏅</i>Rozetlerim</button></div></div>'}
+  window.sefFunHome=mascotHtml;
+  /* ---- pencere ---- */
+  var ov=null;
+  function close(){if(ov){ov.remove();ov=null}}
+  function open(html){close();ov=document.createElement("div");ov.id="funOv";ov.innerHTML='<div class="bx">'+html+'</div>';ov.addEventListener("click",function(e){if(e.target===ov)close()});document.body.appendChild(ov);return ov.querySelector(".bx")}
+  function rerender(){try{window.__nuRender&&window.__nuRender()}catch(e){}}
+  function toast(nw){return nw.length?'<div class="sm" style="margin-top:10px">🎉 Yeni rozet: '+nw.map(function(b){return b.i+" "+esc(b.n)}).join(", ")+'</div>':""}
+  /* ---- sürpriz yemek ---- */
+  function surpriz(){
+    var list=[];try{list=recipes||[]}catch(e){}if(!list.length){open('<h3>🎲 Sürpriz yemek</h3><p>Tarifler henüz yüklenmedi. Birkaç saniye sonra tekrar dene.</p><button class="b g" id="fx">Kapat</button>').querySelector("#fx").onclick=close;return}
+    var bx=open('<h3>🎲 Bugün ne pişirsek?</h3><div class="big" id="fnm">…</div><div class="sm" id="fct">Karıştırıyorum…</div>');
+    var n=0,total=22,fnm=bx.querySelector("#fnm"),fct=bx.querySelector("#fct");
+    (function tick(){if(!ov)return;var r=list[Math.floor(Math.random()*list.length)];fnm.textContent=r.name;n++;
+      if(n<total){setTimeout(tick,50+n*n*0.9)}else{show(r)}})();
+    function show(r){
+      var ing=(r.ingredients||[]).slice(0,4).map(function(x){return esc(x[0])}).join(", ");
+      bx.innerHTML='<h3>🎉 Bugünün sürprizi</h3><div class="big">'+esc(r.name)+'</div><div class="sm">'+esc([r.cat,r.sub].filter(Boolean).join(" · "))+'</div>'+(ing?'<p class="sm" style="margin-top:10px">İçinde: '+ing+'…</p>':"")
+       +'<button class="b" id="fa">Tarifi aç</button><button class="b g" id="fb">🎲 Bir tane daha</button><button class="b g" id="fc">Kapat</button>';
+      bx.querySelector("#fa").onclick=function(){close();try{go("library");showRecipe(r.id)}catch(e){}};
+      bx.querySelector("#fb").onclick=surpriz;bx.querySelector("#fc").onclick=close}
+  }
+  /* ---- günün sorusu ---- */
+  function soru(extra){
+    var t=ds(),done=S.dailyDone===t;
+    var q=(!extra&&!done)?QS[dayNo()%QS.length]:QS[Math.floor(Math.random()*QS.length)];
+    var isDaily=!extra&&!done;
+    var idx=q.o.map(function(_,i){return i});for(var i=idx.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=idx[i];idx[i]=idx[j];idx[j]=tmp}
+    var bx=open('<h3>🧠 '+(isDaily?'Günün sorusu':'Bir soru daha')+'</h3><p style="font-weight:700;text-align:left">'+esc(q.q)+'</p>'+idx.map(function(k){return '<button class="op" data-k="'+k+'">'+esc(q.o[k])+'</button>'}).join("")+'<div class="sm" style="margin-top:12px">'+(isDaily?"Doğru bilirsen +10 puan":"Doğru bilirsen +5 puan")+'</div>');
+    var locked=false;
+    [].forEach.call(bx.querySelectorAll(".op"),function(b){b.onclick=function(){if(locked)return;locked=true;var ok=(+b.dataset.k===q.a);
+      [].forEach.call(bx.querySelectorAll(".op"),function(o){if(+o.dataset.k===q.a)o.classList.add("ok")});if(!ok)b.classList.add("no");
+      S.qAll++;if(ok){S.qOk++;S.pts+=isDaily?10:5}if(isDaily)S.dailyDone=t;var nw=checkBadges();sv(S);
+      var res=document.createElement("div");res.innerHTML='<div class="big">'+(ok?"✅ Doğru!":"❌ Olmadı")+'</div><div class="sm">'+esc(q.e)+'</div>'+toast(nw)+'<button class="b" id="fn">Bir soru daha</button><button class="b g" id="fc">Kapat</button>';
+      bx.appendChild(res);bx.querySelector("#fn").onclick=function(){soru(true)};bx.querySelector("#fc").onclick=close;rerender()}})
+  }
+  /* ---- rozetler ---- */
+  function rozet(){
+    var got=BADGES.filter(function(b){return S.badges[b.id]}).length;
+    open('<h3>🏅 Rozetlerim</h3><div class="sm">'+got+' / '+BADGES.length+' rozet · ⭐ '+S.pts+' puan · 🔥 '+streak()+' gün seri (en iyi '+S.best+')</div><div class="bd">'
+     +BADGES.map(function(b){var on=!!S.badges[b.id];return '<div class="bg'+(on?"":" off")+'"><i>'+b.i+'</i>'+esc(b.n)+'<div class="sm" style="font-weight:400">'+esc(b.d)+'</div></div>'}).join("")
+     +'</div><div class="sm" style="margin-top:12px">Pişirme modunda bir tarifi bitirince +10 puan, günlük giriş +2 puan.</div><button class="b g" id="fc">Kapat</button>').querySelector("#fc").onclick=close}
+  /* ---- konfeti ---- */
+  function confetti(ms){
+    var c=document.createElement("canvas");c.id="funConf";document.body.appendChild(c);var W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext("2d");
+    var cols=["#ff453a","#ff9f0a","#ffd60a","#34c759","#0a84ff","#bf5af2","#c59655"];
+    var P=[];for(var i=0;i<120;i++)P.push({x:Math.random()*W,y:-20-Math.random()*H*.5,vx:-2+Math.random()*4,vy:2+Math.random()*4,s:6+Math.random()*8,c:cols[i%cols.length],r:Math.random()*6,vr:-.2+Math.random()*.4});
+    var t0=Date.now();(function f(){var el=Date.now()-t0;x.clearRect(0,0,W,H);P.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.04;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
+      if(el<ms)requestAnimationFrame(f);else c.remove()})()}
+  window.sefFunDone=function(id){
+    var r=null;try{r=recipes.find(function(x){return x.id===id})}catch(e){}
+    S.total++;S.pts+=10;var k=(r&&r.cat)||"Diğer";S.cooked[k]=(S.cooked[k]||0)+1;var nw=checkBadges();sv(S);
+    var who=Math.random()<.5?["🐶","Karabaş"]:["🐱","Tarçın"];
+    confetti(3200);
+    var bx=open('<div style="font-size:54px">'+who[0]+'🍽️</div><h3>Afiyet olsun!</h3><div class="sm">'+esc(who[1])+' alkışlıyor'+(r?': '+esc(r.name)+' bitti':'')+'</div><div class="big">+10 puan ⭐</div><div class="sm">Toplam '+S.pts+' puan · '+S.total+' tarif</div>'+toast(nw)+'<button class="b" id="fc">Teşekkürler</button>');
+    bx.querySelector("#fc").onclick=close;setTimeout(function(){rerender()},300)};
+  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-fun]");if(!b)return;e.preventDefault();var k=b.dataset.fun;if(k==="surpriz")surpriz();else if(k==="soru")soru(false);else if(k==="rozet")rozet()});
+})();
+</script>
 
 </body></html>
