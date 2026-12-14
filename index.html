@@ -8534,5 +8534,209 @@ html.nuDark #funOv .bx{background:#1c1c1f;color:#f2f2f7}html.nuDark #funOv .op{b
   document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-fun]");if(!b)return;e.preventDefault();var k=b.dataset.fun;if(k==="surpriz")surpriz();else if(k==="soru")soru(false);else if(k==="rozet")rozet()});
 })();
 </script>
+<style id="nuSecCss">
+#secBar{margin:12px 0 6px}
+#secBar .sbr{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#secBar .sbr::-webkit-scrollbar{display:none}
+#secBar button{flex:0 0 auto;display:inline-flex;align-items:baseline;gap:6px;height:auto;min-height:0;width:auto;margin:0;box-shadow:none;border:0;border-radius:999px;padding:9px 15px;font:inherit;font-size:15px;background:#e9e9ee;color:#111;white-space:nowrap}
+#secBar button small{opacity:.65;margin:0;font-size:12px;display:inline}
+#secBar .big button{font-weight:700;font-size:16px;padding:11px 17px}
+#secBar button.on{background:#0a84ff;color:#fff}
+#secBar .sub button{font-size:14px;padding:7px 13px;background:#f2f2f6}
+#secBar .sub button.on{background:#34c759;color:#fff}
+#secBar .cap{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6c6c70;margin:4px 4px 0}
+html.nuDark #secBar button{background:#2a2a2e;color:#ececf1}
+html.nuDark #secBar .sub button{background:#222226}
+html.nuDark #secBar button.on{background:#0a84ff;color:#fff}
+</style>
+<script id="nuSecJs">
+(function(){
+var SECS=[["sicak","🔥","Sıcak mutfak"],["soguk","🧊","Soğuk mutfak"],["tatli","🍰","Tatlı ve pastane"],["zeytin","🫒","Zeytinyağlılar"],["dunya","🌍","Dünya mutfağı"]];
+var MAP={sicak:["Çorbalar","Et yemekleri","Tavuk yemekleri","Balık ve deniz ürünleri","Sebze yemekleri","Bakliyat yemekleri","Pilav ve bulgur","Makarna ve erişte","Dolma ve sarma","Köfteler","Kebaplar","Börek ve hamur işleri","Kahvaltı ve yumurta","Garnitürler"],
+ soguk:["Salatalar","Mezeler","Soslar","Sandviç ve dürüm","Turşu ve konserve","İçecekler"],
+ tatli:["Tatlılar","Kek ve kurabiye","Hamur ve ekmekler","Reçeller"],zeytin:[]};
+var RG=[["avrupa","🇪🇺","Avrupa"],["kafkas","🏔️","Kafkasya ve Orta Asya"],["asya","🌏","Asya"],["ortadogu","🕌","Orta Doğu ve Kuzey Afrika"],["afrika","🌍","Afrika"],["kuzeyam","🗽","Kuzey Amerika ve Karayipler"],["latin","🌎","Latin Amerika"],["okyanusya","🦘","Okyanusya"],["diger","🧭","Diğer / Genel"]];
+/* [ülke, bayrak, bölge, kesin kökler (sade harflerle), yemek kökleri] */
+var CO=[
+["İtalya","🇮🇹","avrupa","italya|italyan|toskana|liguria|sicilya|napoli|piemonte|lombardiya|venedik|roma\\b","pizza|risotto|gnocchi|lazanya|lasagna|tiramisu|panna cotta|carbonara|bolognese|bolonez|pesto|ravioli|alfredo|penne|spagetti|spaghetti|cacio|parmesan|ricotta|focaccia|minestrone|arancini|osso buco|saltimbocca|fusilli|tagliatelle|bruschetta"],
+["Fransa","🇫🇷","avrupa","fransa|fransiz|provence|bretagne|normandiya|lyon\\b|alsace|bordeaux|paris","coq au vin|quiche|crepe|brioche|kruvasan|croissant|ratatouille|bourguignon|bisque|croque|creme brulee|tarte|baget|gratin|graten|souffle|bechamel|veloute|demi-glace|financier|madeleine|clafoutis|macaron|eclair|profiterol"],
+["İspanya","🇪🇸","avrupa","ispanya|ispanyol|katalan|bask\\b|bask bolgesi|andalus|galicya|valensiya|kanarya","paella|gazpacho|tortilla espa|churro|tapas|pisto|patatas bravas|albondigas|sangria"],
+["Portekiz","🇵🇹","avrupa","portekiz|lizbon|porto\\b|coimbra","bacalhau|pasteis de nata"],
+["Yunanistan","🇬🇷","avrupa","yunan|girit|kiklad|ege adalari|atina","tzatziki|musakka|moussaka|souvlaki|spanakopita|gyros|horta|htipiti|kopanisti|ladera|lathera|baklava yunan"],
+["Almanya","🇩🇪","avrupa","alman|bavyera|berlin","schnitzel|bratwurst|sauerkraut|strudel|pretzel|spatzle"],
+["Avusturya","🇦🇹","avrupa","avusturya|viyana","sachertorte|wiener"],
+["İsviçre","🇨🇭","avrupa","isvicre","fondue|rosti|raclette"],
+["Belçika","🇧🇪","avrupa","belcika","waffle|mitraillette"],
+["Hollanda","🇳🇱","avrupa","hollanda|felemenk","stroopwafel|speculaas"],
+["İngiltere","🇬🇧","avrupa","ingiliz|ingiltere|iskoc|galler|britanya","shepherd|fish and chips|crumble|scone|yorkshire"],
+["İrlanda","🇮🇪","avrupa","irlanda|irish","colcannon|soda bread"],
+["Polonya","🇵🇱","avrupa","polonya|polish","pierogi|bigos"],
+["Macaristan","🇭🇺","avrupa","macar|macaristan","gulas|gulyas|langos"],
+["Çekya","🇨🇿","avrupa","cek\\b|cekya|cek cumhuriyeti","knedlik|svickova"],
+["Romanya","🇷🇴","avrupa","romanya|romen","mamaliga|sarmale"],
+["Bulgaristan","🇧🇬","avrupa","bulgar\\b|bulgaristan","shopska|banitsa"],
+["Sırbistan","🇷🇸","avrupa","sirbistan|sirp","cevapi|pljeskavica"],
+["Hırvatistan","🇭🇷","avrupa","hirvat","peka"],
+["Bosna","🇧🇦","avrupa","bosna","burek bosna"],
+["Arnavutluk","🇦🇱","avrupa","arnavut","tavë kosi|tave kosi"],
+["Ukrayna","🇺🇦","avrupa","ukrayna","borsch|borscht|vareniki"],
+["Rusya","🇷🇺","avrupa","\\brus\\b|rusya","stroganoff|borsc|pelmeni|blini|golubtsi|pozharsky"],
+["İsveç","🇸🇪","avrupa","isvec","kottbullar|gravlax"],
+["Norveç","🇳🇴","avrupa","norvec","lapskaus|lefse"],
+["Danimarka","🇩🇰","avrupa","danimarka|danimarkali","aebleskiver|smorrebrod|rodgrod"],
+["Finlandiya","🇫🇮","avrupa","finlandiya|fin mutfagi","karjalanpiirakka"],
+["Gürcistan","🇬🇪","kafkas","gurcu|gurcistan","hacapuri|khachapuri|haçapuri|hinkali|satsivi"],
+["Ermenistan","🇦🇲","kafkas","ermeni","kchuch|lahmacun ermeni"],
+["Azerbaycan","🇦🇿","kafkas","azerbaycan|azeri","plov azeri|dolma azeri"],
+["Özbekistan","🇺🇿","kafkas","ozbek","moshkichiri|ugra|samsa ozbek|oshi"],
+["Kazakistan","🇰🇿","kafkas","kazak","beshbarmak"],
+["Kırgızistan","🇰🇬","kafkas","kirgiz","calap|chalap"],
+["Türkmenistan","🇹🇲","kafkas","turkmen",""],
+["Tacikistan","🇹🇯","kafkas","tacik",""],
+["Moğolistan","🇲🇳","asya","mogol",""],
+["Çin","🇨🇳","asya","\\bcin\\b|cin mutfagi|sichuan|sezuan|szechuan|kanton|hong kong|wuhan|sanghay|yunnan|pekin","dim sum|fried rice|kung pao|chow mein|wonton|mapo|peking"],
+["Japonya","🇯🇵","asya","japon","miso|ramen|teriyaki|katsu|tempura|gyoza|onigiri|okonomiyaki|oyakodon|sushi|udon|yakitori|takoyaki|mochi|takuan|yakiniku|dashi"],
+["Kore","🇰🇷","asya","kore\\b|kore mutfagi|koreli","bibimbap|bulgogi|japchae|kimchi|tteok|sikhye|jjigae"],
+["Tayvan","🇹🇼","asya","tayvan",""],
+["Tayland","🇹🇭","asya","tayland|\\btay usul","pad thai|tom yum|tom kha|som tam|kra pao|massaman"],
+["Vietnam","🇻🇳","asya","vietnam","\\bpho\\b|banh|bun cha|canh chua"],
+["Endonezya","🇮🇩","asya","endonezya","nasi goreng|rendang|satay|sate\\b|tempe|soto"],
+["Malezya","🇲🇾","asya","malezya","laksa|nasi lemak|nasi dagang"],
+["Singapur","🇸🇬","asya","singapur","hainan"],
+["Filipinler","🇵🇭","asya","filipin","adobo|sinigang"],
+["Hindistan","🇮🇳","asya","hint\\b|hindistan|bengal|pencap|punjab|gujarat|kerala|goa\\b|rajasthan|uttar|hayderabad|lucknow|mumbai|delhi|bihar","tikka|masala|biryani|naan|dal tadka|\\bdal\\b|paneer|samosa|chapati|ladoo|dosa|korma|vindaloo|tandoori|chai\\b|gulab jamun|payasam|aloo|palak|chana|butter chicken|keema|raita"],
+["Pakistan","🇵🇰","asya","pakistan|lahor|karaci","nihari|haleem"],
+["Bangladeş","🇧🇩","asya","banglades",""],
+["Sri Lanka","🇱🇰","asya","sri lanka|seylan","hoppers"],
+["Nepal","🇳🇵","asya","nepal","momo"],
+["Myanmar","🇲🇲","asya","myanmar|burma","mohinga"],
+["Kamboçya","🇰🇭","asya","kambocya",""],
+["Laos","🇱🇦","asya","\\blaos\\b",""],
+["Afganistan","🇦🇫","asya","afgan","kabuli"],
+["Lübnan","🇱🇧","ortadogu","lubnan","shawarma|baba ghanoush|falafel|tabbouleh|tabule|kibbeh|fattus|mujadara|manakish|zaatar|labneh|hummus|arnabit|sfouf"],
+["Suriye","🇸🇾","ortadogu","suriye",""],
+["İran","🇮🇷","ortadogu","\\biran\\b|iran mutfagi|farsi","ghormeh|tahdig|fesenjan"],
+["Irak","🇮🇶","ortadogu","\\birak\\b","masgouf"],
+["İsrail","🇮🇱","ortadogu","israil","sabich"],
+["Filistin","🇵🇸","ortadogu","filistin","musakhan"],
+["Ürdün","🇯🇴","ortadogu","urdun","mansaf"],
+["Suudi Arabistan","🇸🇦","ortadogu","suudi|arap mutfagi|arabistan","kabsa"],
+["Yemen","🇾🇪","ortadogu","yemen","saltah"],
+["Mısır","🇪🇬","ortadogu","^misir$","koshari|kushari|molokhia"],
+["Fas","🇲🇦","ortadogu","\\bfas\\b|fas mutfagi|faslı|fasli","tajin|tagine|harira|zaalouk|pastilla|couscous|kuskus"],
+["Tunus","🇹🇳","ortadogu","tunus","brik|lablabi"],
+["Cezayir","🇩🇿","ortadogu","cezayir","chtitha"],
+["Libya","🇱🇾","ortadogu","libya",""],
+["Etiyopya","🇪🇹","afrika","etiyopya","injera|misir wat|doro wat"],
+["Nijerya","🇳🇬","afrika","nijerya","jollof|suya|egusi"],
+["Gana","🇬🇭","afrika","\\bgana\\b","fufu|waakye"],
+["Senegal","🇸🇳","afrika","senegal","thieboudienne|yassa"],
+["Güney Afrika","🇿🇦","afrika","guney afrika","bobotie|biltong|umngqusho|bunny chow"],
+["Kenya","🇰🇪","afrika","kenya","ugali|nyama choma"],
+["Tanzanya","🇹🇿","afrika","tanzanya|zanzibar",""],
+["Mozambik","🇲🇿","afrika","mozambik","piri piri"],
+["Uganda","🇺🇬","afrika","uganda",""],
+["Kamerun","🇨🇲","afrika","kamerun",""],
+["ABD","🇺🇸","kuzeyam","abd\\b|amerikan|amerika birlesik|cajun|creole|texas|new york|louisiana|hawaii|kaliforniya|tex-mex|new orleans","burger|brownie|coleslaw|waldorf|mac and cheese|jambalaya|chowder|cheesecake|pancake|bagel|poke|sezar|caesar|hot dog|buffalo|bbq|meatloaf"],
+["Kanada","🇨🇦","kuzeyam","kanada|quebec","poutine|butter tart"],
+["Küba","🇨🇺","kuzeyam","\\bkuba\\b","vaca frita|ropa vieja|cubano"],
+["Jamaika","🇯🇲","kuzeyam","jamaika","jerk"],
+["Porto Riko","🇵🇷","kuzeyam","porto riko","mofongo"],
+["Haiti","🇭🇹","kuzeyam","haiti",""],
+["Dominik Cumhuriyeti","🇩🇴","kuzeyam","dominik",""],
+["Trinidad ve Tobago","🇹🇹","kuzeyam","trinidad",""],
+["Meksika","🇲🇽","latin","meksika|oaxaca|jalisco|yucatan|puebla","taco|fajita|enchilada|burrito|quesadilla|guacamole|salsa|pozole|\\bmole\\b|birria|tamal|frijoles|chiles|capirotada|chili con"],
+["Guatemala","🇬🇹","latin","guatemala","chuchito|kak'ik|kakik"],
+["Kolombiya","🇨🇴","latin","kolombiya","arepa|pandebono|bandeja paisa"],
+["Peru","🇵🇪","latin","\\bperu\\b","ceviche|lomo saltado|chicha|arroz tapado|aji de gallina"],
+["Brezilya","🇧🇷","latin","brezilya","feijoada|pao de queijo|brigadeiro|pamonha|tutu"],
+["Arjantin","🇦🇷","latin","arjantin","asado|chimichurri|locro|empanada|milanesa"],
+["Şili","🇨🇱","latin","\\bsili\\b","pastel de choclo"],
+["Bolivya","🇧🇴","latin","bolivya","salteña|saltena"],
+["Ekvador","🇪🇨","latin","ekvador","encebollado"],
+["Venezuela","🇻🇪","latin","venezuela","pabellon"],
+["Uruguay","🇺🇾","latin","uruguay","chivito"],
+["Paraguay","🇵🇾","latin","paraguay","sopa paraguaya"],
+["Kosta Rika","🇨🇷","latin","kosta rika","gallo pinto"],
+["Panama","🇵🇦","latin","panama","sancocho"],
+["El Salvador","🇸🇻","latin","el salvador","pupusa"],
+["Honduras","🇭🇳","latin","honduras","baleada"],
+["Avustralya","🇦🇺","okyanusya","avustralya","pavlova|lamington"],
+["Yeni Zelanda","🇳🇿","okyanusya","yeni zelanda","hangi"],
+["Fiji","🇫🇯","okyanusya","fiji","kokoda"]];
+var GEN=[["Akdeniz (genel)","🌊","avrupa",/akdeniz/],["Orta Doğu (genel)","🕌","ortadogu",/orta dogu|kuzey afrika|levant/],["Orta Asya (genel)","🏔️","kafkas",/orta asya/],["Asya (genel)","🌏","asya",/asya|wok/],["Afrika (genel)","🌍","afrika",/afrika/],["Latin Amerika (genel)","🌎","latin",/latin/],["Avrupa (genel)","🇪🇺","avrupa",/avrupa/]];
+CO.forEach(function(c){c.push(new RegExp(c[3]),c[4]?new RegExp(c[4]):null)});
+var CTX="Diğer / Genel";
+function fold(s){var x=foldTR(s);try{x=x.normalize("NFD").replace(/[̀-ͯ]/g,"")}catch(e){}return x}
+function tr(s){return fold(s)}
+function isW(r){try{return isWorldRecipe(r)&&!/amasya/i.test(r.name||"")}catch(e){return false}}
+var _sc=new Map();
+function secOf(r){var v=_sc.get(r);if(v)return v;
+ if(isW(r))v="dunya";else{var c=filterCat(r);
+  if(c==="Zeytinyağlılar"||/zeytinya[ğg]l[ıi]/i.test(r.name||""))v="zeytin";
+  else if(MAP.soguk.indexOf(c)>=0)v="soguk";else if(MAP.tatli.indexOf(c)>=0)v="tatli";else v="sicak"}
+ _sc.set(r,v);return v}
+var _cc=new Map();
+function ctOf(r){var v=_cc.get(r);if(v)return v;
+ var sub=fold(r.sub||""),nm=fold(r.name||""),first=sub.split(/\s*[\/,–;]\s*|\s+-\s*|-(?=[A-Za-zÇĞİÖŞÜçğıöşü])/)[0].trim(),words=nm.split(/\s+/).slice(0,2).join(" "),cand=first+" | "+words;
+ var res=null,i;
+ for(i=0;i<CO.length&&!res;i++){if(CO[i][5].test(cand))res=CO[i]}
+ if(!res){var full=nm+" | "+sub;for(i=0;i<CO.length&&!res;i++){if(CO[i][5].test(full)||(CO[i][6]&&CO[i][6].test(full)))res=CO[i]}}
+ if(!res){var full2=nm+" | "+sub+" | "+fold(r.cat||"");for(i=0;i<GEN.length&&!res;i++){if(GEN[i][3].test(full2))res=GEN[i]}}
+ v=res?{n:res[0],f:res[1],g:res[2]}:{n:CTX,f:"🧭",g:"diger"};_cc.set(r,v);return v}
+var st={sec:"",sub:"",rg:"",ct:"",ws:""};
+function worldSec(r){var c=filterCat(r);if(MAP.soguk.indexOf(c)>=0)return"soguk";if(MAP.tatli.indexOf(c)>=0)return"tatli";return"sicak"}
+function ok(r){
+ if(!st.sec)return true;var s=secOf(r);if(s!==st.sec)return false;
+ if(st.sec==="dunya"){var c=ctOf(r);if(st.rg&&c.g!==st.rg)return false;if(st.ct&&c.n!==st.ct)return false;if(st.ws&&worldSec(r)!==st.ws)return false;return true}
+ if(st.sub&&filterCat(r)!==st.sub)return false;return true}
+var stats={n:-1};
+function calc(){if(stats.n===recipes.length)return stats;var s={n:recipes.length,sec:{},sub:{},rg:{},ct:{},flag:{},cg:{}};
+ recipes.forEach(function(r){var k=secOf(r);s.sec[k]=(s.sec[k]||0)+1;
+  if(k==="dunya"){var c=ctOf(r);s.rg[c.g]=(s.rg[c.g]||0)+1;s.ct[c.n]=(s.ct[c.n]||0)+1;s.flag[c.n]=c.f;s.cg[c.n]=c.g}else{var f=filterCat(r);s.sub[k+"|"+f]=(s.sub[k+"|"+f]||0)+1}});
+ stats=s;return s}
+function btn(a,v,label,n,on){return '<button type="button" data-'+a+'="'+v+'" class="'+(on?"on":"")+'">'+label+(n!=null?'<small>'+n+'</small>':'')+'</button>'}
+function bar(){var el=document.getElementById("secBar");if(!el)return;var s=calc(),h='';
+ h+='<div class="sbr big">'+btn("sec","","Tümü",recipes.length,!st.sec)+SECS.map(function(x){return btn("sec",x[0],x[1]+" "+x[2],s.sec[x[0]]||0,st.sec===x[0])}).join("")+'</div>';
+ if(st.sec&&st.sec!=="dunya"&&MAP[st.sec]&&MAP[st.sec].length){
+  h+='<div class="sbr sub">'+btn("sub","","Hepsi",s.sec[st.sec]||0,!st.sub)+MAP[st.sec].filter(function(c){return s.sub[st.sec+"|"+c]}).map(function(c){return btn("sub",c,c,s.sub[st.sec+"|"+c],st.sub===c)}).join("")+'</div>'}
+ if(st.sec==="dunya"){
+  h+='<div class="cap">Bölge</div><div class="sbr sub">'+btn("rg","","Tüm dünya",s.sec.dunya||0,!st.rg)+RG.filter(function(x){return s.rg[x[0]]}).map(function(x){return btn("rg",x[0],x[1]+" "+x[2],s.rg[x[0]],st.rg===x[0])}).join("")+'</div>';
+  var names=Object.keys(s.ct).filter(function(n){return !st.rg||s.cg[n]===st.rg}).sort(function(a,b){return s.ct[b]-s.ct[a]});
+  if(st.rg||names.length<=30)h+='<div class="cap">Ülke</div><div class="sbr sub">'+btn("ct","",st.rg?"Tüm bölge":"Tüm ülkeler",st.rg?s.rg[st.rg]:s.sec.dunya,!st.ct)+names.map(function(n){return btn("ct",n,s.flag[n]+" "+n,s.ct[n],st.ct===n)}).join("")+'</div>';
+  else h+='<div class="cap">Ülke için önce bölge seç</div>';
+  h+='<div class="cap">Tür</div><div class="sbr sub">'+[["","Hepsi"],["sicak","🔥 Sıcak"],["soguk","🧊 Soğuk"],["tatli","🍰 Tatlı"]].map(function(x){return btn("ws",x[0],x[1],null,st.ws===x[0])}).join("")+'</div>'}
+ h+='<div class="sbr sub"><button type="button" data-exp="1">📋 Bu listenin adlarını indir (.txt)</button></div>';
+ el.innerHTML=h}
+function exportNames(){
+ var lm=window.libMode,list=recipes.filter(function(r){return ok(r)}),g={};
+ list.forEach(function(r){var k=secOf(r)==="dunya"?"Dünya mutfağı / "+ctOf(r).n:(function(){var x=SECS.filter(function(y){return y[0]===secOf(r)})[0];return x[2]+" / "+filterCat(r)})();(g[k]=g[k]||[]).push(r)});
+ var keys=Object.keys(g).sort(function(a,b){return a.localeCompare(b,"tr")}),t="ŞEF ASİSTANI - TARİF ADLARI ("+list.length+" tarif)\n"+new Date().toLocaleDateString("tr-TR")+"\n";
+ keys.forEach(function(k){t+="\n== "+k+" ("+g[k].length+") ==\n";g[k].map(function(r){return r.name}).sort(function(a,b){return a.localeCompare(b,"tr")}).forEach(function(n){t+="- "+n+"\n"})});
+ var blob=new Blob(["\ufeff"+t],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sef-asistan-tarif-adlari.txt";document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},1500)}
+function mount(){
+ var s=document.getElementById("recipeSearch");if(!s)return false;
+ if(!document.getElementById("secBar")){var row=s.closest(".two")||s.parentNode,d=document.createElement("div");d.id="secBar";row.parentNode.insertBefore(d,row.nextSibling);
+  var cf=document.getElementById("categoryFilter");if(cf&&cf.parentNode)cf.parentNode.style.display="none";
+  var cr=document.getElementById("cuisineRow");if(cr)cr.style.display="none"}
+ return true}
+function patch(){
+ var orig=window.renderLibrary;if(typeof orig!=="function"||orig.__nuSec)return;
+ var np=function(){try{mount();bar()}catch(e){console.warn(e)}
+  var lm=window.libMode,m=new Map();
+  try{recipes.forEach(function(r){m.set(r.id,r)})}catch(e){}
+  window.libMode=function(id){if(lm&&!lm(id))return false;var r=m.get(id);return r?ok(r):true};
+  try{return orig.apply(this,arguments)}finally{window.libMode=lm}};
+ np.__nuSec=1;window.renderLibrary=np;try{renderLibrary=np}catch(e){}}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#secBar button");if(!b)return;e.preventDefault();if(b.dataset.exp){try{exportNames()}catch(x){console.warn(x)}return}
+ var d=b.dataset;
+ if("sec" in d){st.sec=d.sec;st.sub="";st.rg="";st.ct="";st.ws=""}else if("sub" in d)st.sub=d.sub;else if("rg" in d){st.rg=d.rg;st.ct=""}else if("ct" in d)st.ct=d.ct;else if("ws" in d)st.ws=d.ws;
+ window.__libN=60;try{renderLibrary()}catch(x){console.warn(x)}},true);
+function start(){try{patch();if(document.getElementById("recipeSearch")){mount();bar()}}catch(e){console.warn(e)}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+window.addEventListener("load",function(){start();setTimeout(start,1500)});
+window.__nuSecState=st;
+})();
+</script>
 
 </body></html>
