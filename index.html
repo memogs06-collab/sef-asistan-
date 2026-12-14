@@ -7917,7 +7917,7 @@ function renderHome(){
   var CL=["#0a84ff","#34c759","#ff9f0a","#af52de","#ff453a","#5ac8fa","#30b0c7","#8e8e93"];
   function row(t,i){return '<button type="button" class="nuR" data-go="'+t[0]+'"><i style="background:'+CL[i%CL.length]+'">'+t[1]+'</i><div><b>'+E(t[2])+'</b>'+(t[3]?'<span>'+E(t[3])+'</span>':'')+'</div></button>'}
   function grp(cap,arr,off){return arr.length?'<div class="nuCap">'+cap+'</div><div class="nuG">'+arr.map(function(t,i){return row(t,i+(off||0))}).join("")+'</div>':""}
-  var s='<h1 class="nuTitle">Şef Asistanı</h1><div class="nuHello">'+greet()+(mode==="pro"?" · İş mutfağı":"")+'</div>'
+  var s='<h1 class="nuTitle">Şef Asistanı</h1><div class="nuHello" style="margin-bottom:4px">'+greet()+(mode==="pro"?" · İş mutfağı":"")+'</div><div class="nuHello" style="margin-bottom:16px;font-size:15px;font-style:italic">'+E(window.__nuDayLine?window.__nuDayLine():"")+'</div>'
    +'<form class="nuAsk2" id="nuAsk"><input id="nuQ" type="text" placeholder="Ne arıyorsun? Yaz ya da söyle" autocomplete="off" enterkeyhint="search"><button type="button" id="nuMic" aria-label="Konuşarak bul">🎤</button></form>'
    +'<div class="nuHint">Örnek: “mercimek çorbası”, “alışveriş listem”, “menü planla”</div>'
    +(function(){try{return todayHtml()}catch(e){return ""}})()
@@ -8764,6 +8764,24 @@ function add(id){
 function wrap(){var s=window.showRecipe;if(typeof s!=="function"||s.__nuG)return;
  var w=function(id){var x=s.apply(this,arguments);try{add(id);setTimeout(function(){if(!document.getElementById("gImgRow"))add(id)},400)}catch(e){}return x};w.__nuG=1;window.showRecipe=w;try{showRecipe=w}catch(e){}}
 window.addEventListener("load",function(){setTimeout(wrap,50)});
+})();
+</script>
+
+<script id="nuWelcomeJs">
+(function(){
+var L=["Bugün ne pişiriyoruz?","Güzel yemek, sabırla ve sevgiyle olur.","Tuzu azar azar, sevgiyi bol bol.","Mutfakta her gün yeni bir şey öğrenilir.","Elindeki malzemeyle bile güzel bir sofra kurulur.","Küçük bir dokunuş, sıradan yemeği özel yapar.","Hazırlık yarı iştir; önce malzemeleri topla.","İyi bir yemek, iyi bir sohbetin başlangıcıdır.","Acele etme, lezzet sabırla büyür.","Bugün kendine güzel bir şey pişir.","Her tarif bir hikâyedir; sen devam ettir.","Taze malzeme, temiz mutfak, rahat kalp.","Denemekten korkma, en güzel tarifler denemeyle doğar.","Sofraya oturan herkes biraz mutlu kalkar."];
+window.__nuDayLine=function(){var d=new Date();var n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return L[n%L.length]};
+function mode(){return document.body&&document.body.dataset.mode==="pro"?"pro":"ev"}
+function greet(){var h=new Date().getHours();return h<6?"İyi geceler":h<12?"Günaydın":h<18?"İyi günler":"İyi akşamlar"}
+function splash(){
+ try{if(!localStorage.sefTour||!localStorage.sefOnb)return;if(sessionStorage.sefSplash)return;sessionStorage.sefSplash="1"}catch(e){return}
+ if(document.getElementById("nuSplash"))return;
+ var o=document.createElement("div");o.id="nuSplash";
+ o.style.cssText="position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;background:linear-gradient(160deg,#ff9f0a,#ff6b35 60%,#c2410c);color:#fff;font-family:inherit;opacity:1;transition:opacity .45s";
+ o.innerHTML='<div style="font-size:72px;line-height:1">👨‍🍳</div><div style="font-size:30px;font-weight:800;margin:14px 0 6px">'+(mode()==="pro"?"Hoş geldin Şef!":"Hoş geldin!")+'</div><div style="font-size:18px;opacity:.95">'+greet()+'</div><div style="font-size:17px;max-width:300px;line-height:1.45;margin-top:18px;opacity:.92">'+window.__nuDayLine()+'</div><div style="position:absolute;bottom:calc(28px + env(safe-area-inset-bottom,0px));font-size:13px;opacity:.7">Devam etmek için dokun</div>';
+ function end(){if(!o.parentNode)return;o.style.opacity="0";setTimeout(function(){o.remove()},460)}
+ o.addEventListener("click",end);document.body.appendChild(o);setTimeout(end,2600)}
+window.addEventListener("load",function(){setTimeout(splash,60)});
 })();
 </script>
 
