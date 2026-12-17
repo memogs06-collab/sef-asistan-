@@ -2321,14 +2321,17 @@ showRecipe = function(id){
  const detail=$("recipeDetail");
  if(detail){ detail.classList.add("recipe-detail-open"); }
 };
+function autoQty(q,u,md){var t=String(u||"").toLocaleLowerCase("tr").trim();md=md||3;
+ if(Number.isFinite(q)){if((t==="g"||t==="gr")&&Math.abs(q)>=1000){q=q/1000;u="kg"}else if(t==="ml"&&Math.abs(q)>=1000){q=q/1000;u="L"}}
+ return q.toLocaleString("tr-TR",{maximumFractionDigits:md})+" "+u}
 function scaleRecipe(id){
  let r=recipes.find(x=>x.id===id);if(!r)return;
  let rawPeople=Number($("recipePortions").value);let people=Number.isFinite(rawPeople)&&rawPeople>0?rawPeople:1;
  let base=Math.max(1,Number(r.base)||1),factor=people/base;
  $("scaledRecipeIngredients").innerHTML=r.ingredients.map(i=>{
   let qty=Number(i[1])*factor;
-  let formatted=qty.toLocaleString("tr-TR",{maximumFractionDigits:3});
-  return `<tr><td>${esc(i[0])}</td><td>${i[1]} ${esc(i[2])}</td><td><b>${formatted} ${esc(i[2])}</b></td></tr>`;
+  let formatted=autoQty(qty,i[2],3);
+  return `<tr><td>${esc(i[0])}</td><td>${i[1]} ${esc(i[2])}</td><td><b>${esc(formatted)}</b></td></tr>`;
  }).join("");
  updateNutritionTotals(r,people);
 }
@@ -2337,7 +2340,7 @@ function fillProd(){ if(!window.__seenProd){window.__pendProd=1;return} $("prodR
 function syncProductionBase(){const r=recipes.find(x=>x.id===$("prodRecipe").value);if(r)$("prodBase").value=r.base||1;calcProduction()}
 function useRecipe(id){go("production");const selector=$("workRecipe");if(selector){selector.value=id;buildWorkSheet()} }
 function calcProduction(){if(!$("prodRecipe").value)return;let r=recipes.find(x=>x.id===$("prodRecipe").value)||recipes[0],p=Math.max(1,Number($("prodPeople").value)||1),base=Math.max(1,Number($("prodBase").value)||r.base),extra=Math.max(0,Math.min(50,Number($("prodExtra").value)||0)),factor=p/base*(1+extra/100),saltMode=$("saltMode").value,saltManual=Math.max(0,Number($("saltManual").value)||0);
-let rows=r.ingredients.map(i=>{let qty=i[1]*factor;if(i[0].toLocaleLowerCase("tr").includes("tuz")&&saltMode==="manual")qty=saltManual*p*(1+extra/100);return `<tr><td>${esc(i[0])}</td><td>${i[1]} ${esc(i[2])}</td><td><b>${qty.toLocaleString("tr-TR",{maximumFractionDigits:2})} ${esc(i[2])}</b></td></tr>`}).join("");
+let rows=r.ingredients.map(i=>{let qty=i[1]*factor;if(i[0].toLocaleLowerCase("tr").includes("tuz")&&saltMode==="manual")qty=saltManual*p*(1+extra/100);return `<tr><td>${esc(i[0])}</td><td>${i[1]} ${esc(i[2])}</td><td><b>${esc(autoQty(qty,i[2],2))}</b></td></tr>`}).join("");
 $("prodResult").innerHTML=`<div class="metric"><span>Reçete</span><b>${esc(r.name)}</b></div><div class="metric"><span>Hedef üretim</span><b>${p.toLocaleString("tr-TR")} porsiyon</b></div><div class="metric"><span>Çarpan</span><b>${(p/base).toFixed(2)} ×</b></div><div class="metric"><span>Emniyet payı dahil malzeme katsayısı</span><b>${factor.toFixed(3)} ×</b></div><div class="metric"><span>Yaklaşık toplam enerji</span><b>${Math.round(nutritionFor(r).kcal*p)} kcal</b></div><div class="metric"><span>Toplam protein</span><b>${(nutritionFor(r).protein*p).toFixed(1)} g</b></div><div class="metric"><span>Toplam karbonhidrat</span><b>${(nutritionFor(r).carb*p).toFixed(1)} g</b></div><div class="metric"><span>Toplam yağ</span><b>${(nutritionFor(r).fat*p).toFixed(1)} g</b></div><div class="metric"><span>Yaklaşık porsiyon enerjisi</span><b>${Math.round(nutritionFor(r).kcal)} kcal</b></div><table style="margin-top:10px"><thead><tr><th>Malzeme</th><th>Temel miktar</th><th>Üretim miktarı</th></tr></thead><tbody>${rows}</tbody></table>`;
 let salt=r.ingredients.find(i=>i[0].toLocaleLowerCase("tr").includes("tuz"));let baseSalt=salt?salt[1]*p/base:0;let finalSalt=saltMode==="manual"?saltManual*p:baseSalt;
 $("saltSummary").innerHTML=`<b>Tuz hesabı:</b> ${finalSalt.toLocaleString("tr-TR",{maximumFractionDigits:2})} g (emniyet payı hariç gösterim). ${saltMode==="base"?"Temel reçete oranı aynen ölçeklendi.":"Şefin belirlediği porsiyon başı tuz oranı kullanıldı."}<br><b>Baharat:</b> ${$("spiceMode").value==="review"?"Ölçeklendi; üretim tadımında ayrıca onaylanmalı.":"Temel reçete oranı aynen ölçeklendi."}<br><span class="small">Tuz içeren salça, bulyon, peynir, zeytin, turşu ve hazır soslar ayrıca hesaba katılmalıdır. Nihai ayar şef tadımıyla yapılır.</span>`}
@@ -7071,11 +7074,13 @@ window.lbOpen=lbOpen;
 
 
 /* ---------- Tarif kartı (resim olarak paylaş) ---------- */
-function cardCanvas(r){
+function cardCanvas(r,pn){
   var W=1080,P=56,IW=W-2*P;
+  var PN=(pn>0)?pn:(r.base||1),FK=PN/(r.base||1);
+  function nice(v,u){u=String(u||"");var t=u.toLocaleLowerCase("tr");if(t==="g"&&v>=1000){v=v/1000;u="kg"}else if(t==="ml"&&v>=1000){v=v/1000;u="l"}return [v,u]}
   var al=[],mc=[];try{al=recipeAllergens(r)||[]}catch(e){}try{mc=recipeMayContain(r)||[]}catch(e){}
   var sts=[];try{sts=steps(r)||[]}catch(e){}
-  var ing=(r.ingredients||[]).map(function(i){var q=i[1],n=Number(q);var qs=(q===null||q===undefined||q==="")?"":(isNaN(n)?String(q):String(Math.round(n*100)/100).replace(".",","));return [String(i[0]),(qs+" "+String(i[2]||"")).trim()]});
+  var ing=(r.ingredients||[]).map(function(i){var q=i[1],n=Number(q),u=i[2];var qs;if(q===null||q===undefined||q===""){qs=""}else if(isNaN(n)){qs=String(q)}else{var s=nice(n*FK,u);u=s[1];var v=s[0];qs=String(Math.round(v*100)/100).replace(".",",")}return [String(i[0]),(qs+" "+String(u||"")).trim()]});
   var cv=document.createElement("canvas"),x=cv.getContext("2d");
   function wrap(t,font,maxw){x.font=font;var w=String(t).split(/\s+/),l=[],cur="";w.forEach(function(a){var tt=cur?cur+" "+a:a;if(x.measureText(tt).width>maxw&&cur){l.push(cur);cur=a}else cur=tt});if(cur)l.push(cur);return l}
   var SANS="-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
@@ -7094,7 +7099,7 @@ function cardCanvas(r){
     tl.forEach(function(t){T(t,"800 64px "+SANS,"#ffffff",P,y);y+=78});
     if(r.aliases&&r.aliases.length){var an="Diğer adı: "+[].concat(r.aliases).join(", ");wrap(an,"28px "+SANS,IW).slice(0,1).forEach(function(t){T(t,"italic 28px "+SANS,"#c9c2b0",P,y+4)});y+=44}
     // Bilgi çipleri
-    var chips=[["PORSİYON",String(r.base||1)],["MALZEME",String(ing.length)],["ADIM",String(sts.length)]];
+    var chips=[["KİŞİLİK",String(PN)],["MALZEME",String(ing.length)],["ADIM",String(sts.length)]];
     if(r.id)chips.push(["KOD",String(r.id)]);
     var cw=(IW-(chips.length-1)*14)/chips.length,cy=y+14;
     chips.forEach(function(c,i){var cx=P+i*(cw+14);R("rgba(255,255,255,.08)",cx,cy,cw,84,16);T(c[0],"700 20px "+SANS,"#c9c2b0",cx+cw/2,cy+12,"center");
@@ -7111,7 +7116,7 @@ function cardCanvas(r){
     y+=ah+44;
     function H2(t){T(t.toUpperCase(),"800 30px "+SANS,C.gold,P,y);R(C.gold,P,y+44,70,4,2);y+=72}
     // Malzemeler
-    H2("Malzemeler"+(r.base?" · "+r.base+" porsiyon":""));
+    H2("Malzemeler · "+PN+" kişilik");
     ing.forEach(function(it,i){
       var nl=wrap(it[0],"30px "+SANS,IW-330),rh=Math.max(1,nl.length)*40+22;
       R(i%2?C.paper:C.row,P,y,IW,rh,10);
@@ -7155,10 +7160,10 @@ function cardCanvas(r){
   run(true);
   return cv;
 }
-function cardOpen(id){
+function cardMake(id,pn){
   var r=rec(id);if(!r)return;var cv;
-  try{cv=cardCanvas(r)}catch(e){alert("Kart hazırlanamadı: "+(e&&e.message||e));return}
-  var fname=String(r.name||"tarif").toLocaleLowerCase("tr").replace(/[^a-z0-9çğıöşü]+/g,"-").replace(/^-|-$/g,"")+"-tarif-karti.png";
+  try{cv=cardCanvas(r,pn)}catch(e){alert("Kart hazırlanamadı: "+(e&&e.message||e));return}
+  var fname=String(r.name||"tarif").toLocaleLowerCase("tr").replace(/[^a-z0-9çğıöşü]+/g,"-").replace(/^-|-$/g,"")+"-"+pn+"-kisilik-tarif-karti.png";
   cv.toBlob(function(b){
     if(!b){alert("Kart oluşturulamadı");return}
     var url=URL.createObjectURL(b);
@@ -7174,6 +7179,29 @@ function cardOpen(id){
     $("ckCardDl").onclick=dl;
     dl();
   },"image/png");
+}
+
+
+function cardOpen(id){
+  var r=rec(id);if(!r)return;
+  var old=$("ckAskOv");if(old)old.remove();
+  var o=document.createElement("div");o.id="ckAskOv";
+  o.style.cssText="position:fixed;inset:0;z-index:210;background:rgba(10,15,25,.8);display:flex;align-items:center;justify-content:center;padding:16px";
+  o.innerHTML='<div style="background:#fff;color:#182638;border-radius:16px;padding:20px;max-width:340px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.4)">'
+    +'<div style="font-weight:800;font-size:18px;margin-bottom:4px">🖼️ Tarif kartı</div>'
+    +'<div style="font-size:14px;opacity:.75;margin-bottom:12px">Kaç kişilik olsun? Malzeme miktarları buna göre hesaplanır.</div>'
+    +'<input id="ckAskN" type="number" min="1" max="5000" inputmode="numeric" placeholder="örn. 4" style="width:100%;box-sizing:border-box;padding:14px;font-size:20px;border:2px solid #c59655;border-radius:12px;text-align:center">'
+    +'<div style="display:flex;gap:8px;margin-top:12px"><button type="button" id="ckAskOk" disabled style="flex:1;padding:14px;border:0;border-radius:12px;font-weight:800;font-size:16px;background:#c59655;color:#142132;opacity:.45">Kartı oluştur</button>'
+    +'<button type="button" id="ckAskX" style="padding:14px 18px;border:0;border-radius:12px;font-weight:700;font-size:16px;background:#e6e9ef;color:#182638">Vazgeç</button></div></div>';
+  document.body.appendChild(o);
+  var inp=$("ckAskN"),ok=$("ckAskOk");
+  function val(){var n=parseInt(inp.value,10);return (n>=1&&n<=5000)?n:0}
+  function upd(){var on=!!val();ok.disabled=!on;ok.style.opacity=on?"1":".45"}
+  function go(){var n=val();if(!n)return;o.remove();cardMake(id,n)}
+  inp.oninput=upd;inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();go()}};
+  ok.onclick=go;$("ckAskX").onclick=function(){o.remove()};
+  o.addEventListener("click",function(e){if(e.target===o)o.remove()});
+  setTimeout(function(){try{inp.focus()}catch(e){}},50);
 }
 
 
