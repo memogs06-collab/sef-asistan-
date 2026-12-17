@@ -8876,4 +8876,75 @@ window.addEventListener("load",function(){setTimeout(boot,300)});
 </script>
 
 <script>if("serviceWorker"in navigator&&/^https?:/.test(location.protocol)){window.addEventListener("load",function(){try{navigator.serviceWorker.register("/sw.js").catch(function(){})}catch(e){}})}</script><script>(function(){try{if(/; wv\)/.test(navigator.userAgent)||matchMedia("(display-mode: standalone)").matches)return}catch(e){}setInterval(function(){try{var H=document.querySelector(".nuHome");if(!H||H.querySelector("#apkCard"))return;var c=document.createElement("div");c.id="apkCard";c.style.cssText="text-align:center;margin:22px 0 6px;font-size:14px";c.innerHTML='<a href="/_ef_asistan_%20(1).apk" download="sef-asistani.apk" style="color:#6b6458;text-decoration:underline">📱 Android uygulamasını indir</a>';H.appendChild(c)}catch(e){}},1500)})();</script>
+<script id="cutsGuide">
+(function(){
+var S=1.2,C="#e8913a",CD="#b8661a",CL="#f6bd78",G="#6aa84f",GD="#3f7d2e",O="#f4ecf5",OD="#a77fae",T="#d9402b",TD="#9c2a1a",CE="#a8cf7a";
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function R(x,y,w,h,f,s,rx){return '<rect x="'+x.toFixed(2)+'" y="'+y.toFixed(2)+'" width="'+w.toFixed(2)+'" height="'+h.toFixed(2)+'" rx="'+(rx||0)+'" fill="'+f+'" stroke="'+(s||"none")+'" stroke-width=".5"/>'}
+function bars(w,l,n,gapmin){var bw=w*S,bl=l*S,gap=Math.max(gapmin||1.6,bw*.6),tot=n*bw+(n-1)*gap,x0=(120-tot)/2,y0=(80-bl)/2,h="";for(var i=0;i<n;i++)h+=R(x0+i*(bw+gap),y0,bw,bl,C,CD,Math.min(1,bw/3));return h}
+function dice(s,cols,rows){var d=s*S,gap=Math.max(1.2,d*.25),tw=cols*d+(cols-1)*gap,th=rows*d+(rows-1)*gap,x0=(120-tw)/2,y0=(80-th)/2,h="";for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){var x=x0+c*(d+gap),y=y0+r*(d+gap);h+=R(x,y,d,d,C,CD,0);if(d>=7)h+=R(x,y,d,d*.3,CL,"none",0)}return h}
+function lcg(seed){var s=seed;return function(){s=(s*1664525+1013904223)%4294967296;return s/4294967296}}
+function scatter(n,smin,smax,fill,stroke,seed){var rn=lcg(seed),h="";for(var i=0;i<n;i++){var x=16+rn()*88,y=12+rn()*56,s=smin+rn()*(smax-smin),a=Math.round(rn()*90),w=s*(.7+rn()*.6);h+='<rect x="'+(x-w/2).toFixed(1)+'" y="'+(y-s/2).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+s.toFixed(1)+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".4" transform="rotate('+a+' '+x.toFixed(1)+' '+y.toFixed(1)+')"/>'}return h}
+function chunk(x,y,s,f,st,k){var p=[[0,.2],[.5,0],[1,.25],[.9,.85],[.3,1]];if(k%2)p=[[.1,0],[.8,.1],[1,.7],[.55,1],[0,.8]];return '<polygon points="'+p.map(function(q){return (x+q[0]*s).toFixed(1)+","+(y+q[1]*s).toFixed(1)}).join(" ")+'" fill="'+f+'" stroke="'+st+'" stroke-width=".5"/>'}
+var P={
+ julienne:function(){return bars(3,50,9)},
+ fine:function(){return bars(1.5,50,14,1.2)},
+ baton:function(){return bars(6,55,5)},
+ large:function(){return dice(20,3,2)},
+ medium:function(){return dice(12,5,3)},
+ small:function(){return dice(6,8,5)},
+ brunoise:function(){return dice(3,12,7)},
+ fbrun:function(){return dice(1.5,17,9)},
+ paysanne:function(){var t=3.6,s=14.4;return R(14,24,s,s,CL,CD,0)+R(14,24+s,s,t,C,CD,0)+'<circle cx="60" cy="'+(24+s/2)+'" r="'+(s/2)+'" fill="'+CL+'" stroke="'+CD+'" stroke-width=".5"/>'+'<path d="M'+(60-s/2)+','+(24+s/2)+' v'+t+' a'+(s/2)+','+(s/2)+' 0 0 0 '+s+',0 v-'+t+'" fill="'+C+'" stroke="'+CD+'" stroke-width=".5"/>'+'<polygon points="92,'+(24+s)+' '+(92+s)+','+(24+s)+' '+(92+s/2)+',24" fill="'+CL+'" stroke="'+CD+'" stroke-width=".5"/>'+R(92,24+s,s,t,C,CD,0)},
+ chiff:function(){var h="";for(var i=0;i<7;i++){var y=16+i*8,c=i%2?G:"#7fbc5f";h+='<path d="M12,'+y+' Q36,'+(y-7)+' 60,'+y+' T108,'+y+'" fill="none" stroke="'+c+'" stroke-width="3.2" stroke-linecap="round"/>'}return h},
+ rond:function(){var h="",cs=[[30,44],[58,36],[88,44]];cs.forEach(function(c){h+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="17" fill="'+C+'" stroke="'+CD+'" stroke-width=".6"/><circle cx="'+c[0]+'" cy="'+c[1]+'" r="10" fill="none" stroke="'+CL+'" stroke-width="1.2"/><circle cx="'+c[0]+'" cy="'+c[1]+'" r="2.6" fill="'+CL+'"/>'});return h},
+ demi:function(){var h="";[28,60,92].forEach(function(cx,i){var y=i==1?36:46;h+='<path d="M'+(cx-16)+','+y+' A16,16 0 0 1 '+(cx+16)+','+y+' Z" fill="'+C+'" stroke="'+CD+'" stroke-width=".6"/><path d="M'+(cx-9)+','+y+' A9,9 0 0 1 '+(cx+9)+','+y+'" fill="none" stroke="'+CL+'" stroke-width="1.2"/>'});return h},
+ bias:function(){var h="";[8,42,76].forEach(function(x){h+='<polygon points="'+x+',58 '+(x+14)+',22 '+(x+34)+',22 '+(x+20)+',58" fill="'+C+'" stroke="'+CD+'" stroke-width=".6"/><polygon points="'+(x+14)+',22 '+(x+34)+',22 '+(x+30)+',30 '+(x+10)+',30" fill="'+CL+'"/>'});return h},
+ emince:function(){var h="";[44,38,32,26,20,14].forEach(function(r,i){h+='<path d="M'+(60-r)+',62 A'+r+','+r+' 0 0 1 '+(60+r)+',62" fill="none" stroke="'+(i%2?OD:"#d3b6d8")+'" stroke-width="3.2" stroke-linecap="round"/>'});return h},
+ hacher:function(){return scatter(70,2.4,3.8,O,OD,7)},
+ conc:function(){return scatter(24,6,9,T,TD,21)},
+ tourn:function(){return '<path d="M26,40 C38,10 82,10 94,40 C82,70 38,70 26,40 Z" fill="'+C+'" stroke="'+CD+'" stroke-width=".7"/><path d="M26,40 C46,30 74,30 94,40" fill="none" stroke="'+CD+'" stroke-width=".8"/><path d="M26,40 C46,50 74,50 94,40" fill="none" stroke="'+CD+'" stroke-width=".8"/><path d="M38,26 C52,18 68,18 82,26" fill="none" stroke="'+CL+'" stroke-width="2" stroke-linecap="round"/>'},
+ mire:function(){var h="",cols=[[C,CD],[O,OD],[CE,GD]],pos=[[8,5],[40,4],[72,6],[16,28],[48,27],[80,29],[6,51],[38,50],[70,52]];pos.forEach(function(p,i){var c=cols[i%3];h+=chunk(p[0],p[1],18+((i*5)%4),c[0],c[1],i)});return h}
+};
+var L=[
+["Kibrit doğrama (jülyen)","Julienne / Allumette","3 × 3 × 50 mm","Salata, çorba garnitürü, sote, çiğ sebze","julienne"],
+["İnce kibrit","Fine julienne","1,5 × 1,5 × 50 mm","Süsleme, ince garnitür","fine"],
+["Çıta doğrama","Bâtonnet","6 × 6 × 55 mm","Sebze sote, çiğ sebze tabağı, kızartma","baton"],
+["İri küp","Large dice","20 × 20 mm","Güveç, haşlama, uzun pişen yemekler","large"],
+["Orta küp","Medium dice","12 × 12 mm","Çorba, sebze yemekleri, tencere yemekleri","medium"],
+["Küçük küp","Small dice (Macédoine)","6 × 6 mm","Sebze salatası, pilav, dolgu","small"],
+["Çok küçük küp","Brunoise","3 × 3 mm","Sos, garnitür, tartar, salsa","brunoise"],
+["En küçük küp","Fine brunoise","1,5 × 1,5 mm","Konsome, çok ince garnitür","fbrun"],
+["İnce yassı doğrama","Paysanne","12 × 12 × 3 mm (kare, yuvarlak, üçgen)","Sebze çorbası, sebzeli yemekler","paysanne"],
+["İnce şerit (yaprak)","Chiffonade","1–3 mm şerit","Fesleğen, nane, marul, lahana","chiff"],
+["Halka","Rondelle","3–10 mm kalınlık","Havuç, salatalık, kabak, soğan halkası","rond"],
+["Yarım ay","Demi-lune","3–6 mm kalınlık","Kabak, patlıcan, piyaz soğanı","demi"],
+["Verev (eğik) doğrama","Bias cut / Oblique cut","5–10 mm kalınlık","Havuç, kereviz, wok ve sote","bias"],
+["İnce dilim","Émincé","1–3 mm","Soğan, mantar, ince et ve tavuk şeritleri","emince"],
+["İnce kıyım","Hacher / Ciseler","2 mm ve altı","Soğan, sarımsak, maydanoz, köfte harcı","hacher"],
+["Soyulmuş, çekirdeksiz domates küpü","Tomato concassé","yaklaşık 10 mm","Domates sosu, menemen, soğuk soslar","conc"],
+["Yedi yüzlü fıçı","Tournée","yaklaşık 5 cm boy, 7 yüz","Klasik garnitür (patates, havuç)","tourn"],
+["İri kıyım baz sebze","Mirepoix","2–3 cm (soğan 2 : havuç 1 : kereviz 1)","Et suyu, fond, sos ve çorba tabanı","mire"]
+];
+function card(){
+ var h='<h3>🔪 Doğrama şekilleri (resimli)</h3><div class="small" style="margin:0 0 10px">Türkçe adı, uluslararası mutfak terimi (Fransızca/İngilizce), klasik ölçüsü ve nerede kullanıldığı. Küp ve çubuk çizimleri birbirine göre ölçeklidir. Ölçüler yaklaşık klasik standarttır.</div>';
+ h+='<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">';
+ L.forEach(function(x){
+  h+='<div style="background:#fbf7ef;color:#1d2433;border:1px solid #e3dac8;border-radius:12px;padding:8px;min-width:0">'
+   +'<svg viewBox="0 0 120 80" width="100%" role="img" aria-label="'+esc(x[0]+" / "+x[1])+'" style="display:block;background:#fff;border-radius:8px">'+P[x[4]]()+'</svg>'
+   +'<div style="font-weight:800;font-size:15px;margin-top:6px;line-height:1.2">'+esc(x[0])+'</div>'
+   +'<div style="font-style:italic;font-size:13px;color:#8a5a12;line-height:1.25">'+esc(x[1])+'</div>'
+   +'<div style="font-size:12.5px;margin-top:4px"><b>'+esc(x[2])+'</b></div>'
+   +'<div style="font-size:12px;opacity:.75;margin-top:2px;line-height:1.3">'+esc(x[3])+'</div></div>'});
+ return h+'</div>';
+}
+function put(){
+ var html=card(),a=document.querySelector("#sauce .grid"),b=document.getElementById("ogProg");
+ if(a&&!document.getElementById("cutsA")){var d=document.createElement("div");d.id="cutsA";d.className="card s12";d.innerHTML=html;var old=a.querySelector(".card.s12");if(old&&/Doğrama terimleri/.test(old.textContent))a.replaceChild(d,old);else a.appendChild(d)}
+ if(b&&!document.getElementById("cutsB")){var e=document.createElement("div");e.id="cutsB";e.className="card";e.innerHTML=html;b.parentNode.insertBefore(e,b.nextSibling);e.querySelector("div").style.marginTop="0"}
+}
+try{put()}catch(err){console.warn("cuts",err)}
+})();
+</script>
+
 </body></html>
