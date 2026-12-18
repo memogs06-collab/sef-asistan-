@@ -2484,6 +2484,7 @@ function menuClass(r){
   SALAD=/salata|borani|batirik|dible|piyaz|cacik|haydari|meze|ezme|humus|hummus|muhammara|babagannus|baba ganoush|tabule|coban|labne|tzatziki|guacamole|rus salatasi|patlican soslu/,
   SIDE=/pilav|pirinc|bulgur|makarna|eriste|noodle|kus ?kus|risotto|gnocchi|spagetti|penne|lazanya|borek|manti|pide\b|ekmek|kete|gozleme|lahmacun|quiche|garnitur|graten|gratin|rosti|puresi|patates (kizartmasi|tava)/,
   MAIN=/kebap|kofte|yahni|kavurma|guvec|tava\b|dolma|sarma|stew|curry|osso|tandir|kuzu|dana|tavuk|hindi|balik|somon|levrek|karides|steak|biftek|schnitzel|stroganoff|bourguignon|taco|tikka|satay|teriyaki|katsu|sote|izgara/;
+ if(/kadayif dolmasi|ayva dolmasi tatli|tatlisi\b/.test(name)&&!/tatli patates/.test(name))return "dessert";
  // Bilinen kategoriler doğrudan eşlenir
  if(cat==="corbalar")return "soup";
  if(cat==="tatlilar")return DESSERT.test(name)||!/sos|krema/.test(name)?"dessert":"other";
@@ -2509,9 +2510,24 @@ var SIDE_DOUGH=/boreg|borek|pogaca|pide|simit|simid|gozleme|coreg|corek|ekmek|ek
 function turkSideOK(r){const t=normalizedText((r.name||"")+" "+(r.sub||"")).replace(/ı/g,"i");return TURK_SIDE.test((r.name||"")+" "+(r.sub||"")+" "+(r.cat||""))&&!SIDE_DOUGH.test(t)&&!SIDE_NO.test(t)}
 var FAM={soup:/mercimek|ezogelin|domates|tarhana|yayla|sehriye|dugun|sebze|tavuk|brokoli|mantar|havuc|kabak|yogurt|arabasi|toyga|ayran|bamya|ispanak/,main:/kofte|kebap|kavurma|guvec|tas kebabi|musakka|karniyarik|imam bayildi|dolma|sarma|izgara|sote|kuru fasulye|nohut|turlu|orman kebabi|hunkar|yahni|pirzola|tandir|sac tava|beyti|iskender|patlican|biber|hamsi|levrek|tavuk|manti|borek/,side:/^(pirinc pilavi|bulgur pilavi|sehriyeli|domatesli|sebzeli|nohutlu|mantarli|havuclu|mercimekli bulgur|mengen|meyhane|ic pilav|arpa sehriye|patates puresi|domates soslu makarna|eriste)/,salad:/coban|mevsim|gavurdagi|piyaz|cacik|haydari|rus salatasi|havuclu|yogurtlu|marul|roka|kisir/,dessert:/sutlac|baklava|kunefe|revani|kazandibi|muhallebi|helva|ayva|komposto|supangle|kadayif|tulumba|lokma|asure|keskul|incir|irmik|elma|kabak tatlisi|trilece/};
 var HEAVYD=/baklava|kadayif|sekerpare|tulumba|lokma|kunefe|revani|helva|kurabiye|aside|hasuta|tahinli|cevizli/,LIGHTD=/sutlac|muhallebi|komposto|supangle|meyve|ayva|kazandibi|elma|incir|keskul|trilece|kabak tatlisi/,SEAF=/balik|levrek|somon|hamsi|karides|midye|kalamar|ahtapot|deniz|istavrit|sardalya|lufer/,DOUGH=/borek|manti|pide|lahmacun|gozleme|makarna|eriste|kete|hamur|lazanya|pizza|cig borek|su boregi/;
+var STARCHY_MAIN=/^(?!.*ciger).*(dolma|sarma|pilavli|sehriye|bulgur kofte|mercimek kofte|icli kofte|sini kofte|kuskus|yarma|keskek|firik|tarhana kofte)/;
+var KEY_ING=/ayva|kabak|domates|bamya|mantar|ispanak|patlican|nohut|mercimek|fasulye|barbunya|tavuk|elma|havuc|pirasa|biber|incir|bezelye|enginar|kereviz|lahana|brokoli|karnabahar|portakal|limon/g;
+var LEG_NM=/mercimek|ezogelin|nohut|fasulye|barbunya|bakla|bezelye|borulce/;
+function menuPairPenalty(r,slot,ctx){let n=0;const nm=normalizedText(r.name||"").replace(/ı/g,"i"),same=(ctx.same||[]).filter(Boolean);if(slot==="main"&&/cig kofte|batirik/.test(nm))n+=50;if(!same.length)return n;const names=same.map(x=>normalizedText(x.name||"").replace(/ı/g,"i"));
+ // aynı gün aynı ana malzeme (ör. ayva dolması + ayva tatlısı, kabak çorbası + kabak tatlısı)
+ const keys=(nm.match(KEY_ING)||[]);if(keys.some(k=>names.some(x=>x.includes(k))))n+=40;
+ // aynı gün iki bakliyat (mercimek çorbası + kuru fasulye gibi)
+ if(LEG_NM.test(nm)&&names.some(x=>LEG_NM.test(x)))n+=60;
+ // ana yemekte patates varken patates püresi / patatesli garnitür
+ if(slot==="side"&&/patates/.test(nm)){const main=same.find(x=>menuClass(x)==="main");if(main&&/patates/.test(normalizedText([main.name,(main.ingredients||[]).map(i=>i[0]).join(" ")].join(" "))))n+=60}
+ // içi pilavlı/bulgurlu ana yemeğin yanına ikinci pilav/püre
+ if(slot==="side"){const main=same.find(x=>menuClass(x)==="main");if(main&&STARCHY_MAIN.test(normalizedText(main.name||"").replace(/ı/g,"i"))&&/pilav|bulgur|pirinc|puresi|makarna|eriste|sehriye/.test(nm))n+=60}
+ // bakliyat ana yemeğin yanına pilav yakışır, püre değil
+ if(slot==="side"){const main=same.find(x=>menuClass(x)==="main");if(main&&LEG_NM.test(normalizedText(main.name||"").replace(/ı/g,"i"))&&/puresi|patates/.test(nm))n+=30}
+ return n}
 function isDoughMain(r){return DOUGH.test(normalizedText(r.name||"").replace(/ı/g,"i"))}
 function chooseCuisine(pool,cuisine,slot,profile,prev,ctx,used){let r=null;if(cuisine==="turk"){ctx=Object.assign({},ctx,{turk:true});
- if(slot==="side"&&prev&&isDoughMain(prev)){const lt=pool.filter(x=>!used.has(x.id)&&menuClass(x)==="salad"&&/cacik|haydari|yogurtlu|ayran/.test(normalizedText(x.name||"")));if(lt.length){return lt[Math.floor(Math.random()*lt.length)]}}}
+ if(slot==="side"&&prev&&(isDoughMain(prev)||STARCHY_MAIN.test(normalizedText(prev.name||"").replace(/ı/g,"i")))){const lt=pool.filter(x=>!used.has(x.id)&&menuClass(x)==="salad"&&/cacik|haydari|yogurtlu|ayran/.test(normalizedText(x.name||""))&&menuPairPenalty(x,"side",ctx)<40);if(lt.length){return lt[Math.floor(Math.random()*lt.length)]}}}
  if(cuisine==="turk"&&slot==="side"){const sp=pool.filter(turkSideOK);if(sp.length)r=chooseMenuItem(sp,used,slot,profile,prev,ctx);if(r)return r}if(cuisine==="dunya"){r=chooseMenuItem(pool.filter(isWorldRecipe),used,slot,profile,prev,ctx)}if(!r)r=chooseMenuItem(pool,used,slot,profile,prev,ctx);return r}
 function _unusedChooseCuisine(pool,cuisine,slot,profile,prev,ctx,used){let r=null;if(cuisine==="turk"&&slot==="side"){const sp=pool.filter(turkSideOK);if(sp.length)r=chooseMenuItem(sp,used,slot,profile,prev,ctx);if(r)return r}if(cuisine==="dunya"){r=chooseMenuItem(pool.filter(isWorldRecipe),used,slot,profile,prev,ctx)}if(!r)r=chooseMenuItem(pool,used,slot,profile,prev,ctx);return r}
 function menuPool(category,diet,cuisine){
@@ -2520,6 +2536,7 @@ function menuPool(category,diet,cuisine){
   if((diet==="milk"||diet==="both")&&hasAllergen(r,"milk"))return false;
   if((diet==="gluten"||diet==="both")&&hasAllergen(r,"gluten"))return false;
   if(cuisine&&!cuisineOK(r,cuisine))return false;
+  if(/kahvalti|yumurta/.test(normalizedText(r.cat||"").replace(/ı/g,"i")))return false;
   return menuClass(r)!=="other";
  });
 }
@@ -2556,7 +2573,7 @@ function chooseMenuItem(pool,used,slot,profile,previous=null,ctx={}){
   for(let k of ["yogurt","bechamel","creamy"]){if(profile[k]&&p[k])n+=25;if(p[k])n+=2}
   if(profile.heavy&&p.heavy&&!(ctx.turk&&slot==="side"))n+=8;
   if(slot==="main"&&p.heavy)n-=0.5;
-  if(slot==="side"&&/borek|hamur|ekmek/.test(normalizedText(r.cat||"")))n+=3;
+  if(slot==="side"&&/borek|hamur|ekmek/.test(normalizedText(r.cat||"")))n+=3;n+=menuPairPenalty(r,slot,ctx);
   const group=menuSimilarGroup(r);
   if(previous&&group&&group===menuSimilarGroup(previous))n+=100;
   if(slot==="side"&&previous){
