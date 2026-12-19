@@ -8964,4 +8964,101 @@ try{put()}catch(err){console.warn("cuts",err)}
 })();
 </script>
 
+<script id="guidesPack">
+(function(){
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var ST='background:#fbf7ef;color:#1d2433;border:1px solid #e3dac8;border-radius:12px;padding:8px;min-width:0';
+function item(svg,a,b,c,d,lbl){return '<div style="'+ST+'"><svg viewBox="0 0 120 80" width="100%" role="img" aria-label="'+esc(lbl||a+" / "+b)+'" style="display:block;background:#fff;border-radius:8px">'+svg+'</svg><div style="font-weight:800;font-size:15px;margin-top:6px;line-height:1.2">'+esc(a)+'</div><div style="font-style:italic;font-size:13px;color:#8a5a12;line-height:1.25">'+esc(b)+'</div>'+(c?'<div style="font-size:12.5px;margin-top:4px"><b>'+esc(c)+'</b></div>':'')+(d?'<div style="font-size:12px;opacity:.75;margin-top:2px;line-height:1.3">'+esc(d)+'</div>':'')+'</div>'}
+function wrap(title,note,inner){return '<h3>'+title+'</h3><div class="small" style="margin:0 0 10px">'+note+'</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">'+inner+'</div>'}
+
+/* 1) Pişirme dereceleri */
+var DEG=[["Çok az pişmiş","Bleu","46–49 °C","İçi çiğe yakın, sadece dışı mühürlenir","#b8202f"],["Az pişmiş","Rare (Saignant)","52–54 °C","İçi kırmızı, sıcak","#c93a45"],["Az–orta","Medium rare (Rosé)","55–57 °C","İçi koyu pembe, sulu","#d4585d"],["Orta","Medium (À point)","60–63 °C","İçi pembe, tam kıvam","#dc8a89"],["Orta–iyi","Medium well (Cuit)","65–68 °C","Çok az pembe","#c9a291"],["İyi pişmiş","Well done (Bien cuit)","71 °C ve üstü","İçi kahverengi, kuru","#a68469"]];
+function degSvg(c,i){return '<ellipse cx="60" cy="42" rx="44" ry="30" fill="#6b3d20"/><ellipse cx="60" cy="42" rx="40" ry="26" fill="#8a5530"/><ellipse cx="60" cy="42" rx="35" ry="22" fill="'+c+'"/>'+(i<4?'<ellipse cx="60" cy="42" rx="'+(20-i*3)+'" ry="'+(12-i*2)+'" fill="#fff" opacity=".14"/>':'')+'<path d="M26,36 Q60,26 94,36" fill="none" stroke="#fff" stroke-width="1" opacity=".25"/>'}
+var degH=DEG.map(function(d,i){return item(degSvg(d[4],i),d[0],d[1],d[2],d[3])}).join("");
+var degCard=wrap('🥩 Et pişirme dereceleri (resimli)','Kesilmiş bifteğin içi ve iç sıcaklık (kızartılmış dana/kuzu biftek için, yaklaşık). Tavuk ve hindi her zaman <b>74 °C</b>, kıyma ve köfte <b>71 °C</b> iç sıcaklığa ulaşmalı. Bu kartlar sadece biftek tipi bütün et içindir.',degH);
+
+/* 2) Bıçak çeşitleri */
+var K=function(b,extra){return '<rect x="6" y="34" width="34" height="13" rx="6" fill="#5b3a29"/><circle cx="14" cy="40.5" r="1.6" fill="#d9c7b0"/><circle cx="26" cy="40.5" r="1.6" fill="#d9c7b0"/><rect x="38" y="33" width="3" height="15" fill="#8a929c"/>'+b+(extra||'')};
+var BL='fill="#d5dbe2" stroke="#7b8794" stroke-width=".7"';
+var KN=[
+["Şef bıçağı","Chef's knife (Couteau de chef)","20–25 cm","Her iş için: doğrama, dilimleme, kıyma",'<path d="M41,30 L94,30 Q110,35 118,48 Q80,57 41,52 Z" '+BL+'/>'],
+["Soyma bıçağı","Paring knife (Couteau d'office)","8–10 cm","Soyma, küçük ve ince işler, süsleme",'<path d="M41,38 L72,37 Q82,41 74,44 L41,46 Z" '+BL+'/>'],
+["Ekmek bıçağı","Bread knife (Couteau à pain)","20–25 cm, tırtıklı","Ekmek, kek, yumuşak kabuklu ürünler",'<path d="M41,32 L112,32 L112,46 L41,46 Z" '+BL+'/><path d="M41,46 l4,3 4,-3 4,3 4,-3 4,3 4,-3 4,3 4,-3 4,3 4,-3 4,3 4,-3 4,3 4,-3 4,3 4,-3 4,3 4,-3" fill="none" stroke="#7b8794" stroke-width=".9"/>'],
+["Dilimleme bıçağı","Slicing / Carving knife (Couteau à jambon)","25–30 cm, uzun ve ince","Fırın et, jambon, somon dilimleme",'<path d="M41,36 L116,33 Q118,39 114,43 L41,46 Z" '+BL+'/>'],
+["Kemik sıyırma bıçağı","Boning knife (Couteau à désosser)","12–15 cm, dar","Et ve tavuk kemiklerini ayırma",'<path d="M41,35 L92,37 Q108,40 110,48 Q76,46 41,46 Z" '+BL+'/>'],
+["Satır","Cleaver (Hachoir)","geniş ve ağır","Kemikli et, tavuk, ağır kesim",'<path d="M41,24 L102,24 L102,54 L41,54 Z" '+BL+'/><circle cx="94" cy="31" r="3" fill="#fff" stroke="#7b8794" stroke-width=".7"/>'],
+["Santoku","Santoku (Japon şef bıçağı)","16–18 cm, düz kenar","Sebze, balık, ince dilimleme",'<path d="M41,30 L104,30 Q114,32 112,42 L111,50 L41,50 Z" '+BL+'/>'],
+["Fileto bıçağı","Fillet knife (Couteau à filet de sole)","15–20 cm, esnek","Balık fileto, derisini soyma",'<path d="M41,36 L102,36 Q114,40 110,42 Q76,45 41,44 Z" '+BL+'/>']
+];
+var knH=KN.map(function(k){return item(K(k[4]),k[0],k[1],k[2],k[3])}).join("");
+var knCard=wrap('🔪 Bıçak çeşitleri (resimli)','Mutfakta en çok kullanılan sekiz bıçak, hangi iş için kullanıldığı ve uluslararası adları. Çizimlerde boyutlar yaklaşıktır.',knH);
+
+/* 3) Ana soslar */
+var SO=[
+["Beşamel (beyaz sos)","Béchamel","Süt + un-tereyağı kavurması (roux)","Türevleri: Mornay (peynirli), Soubise (soğanlı). Makarna, lazanya, graten, musakka üstü.","#f6efd8","#e6d9b0"],
+["Velouté (açık sos)","Velouté","Açık renkli et, tavuk veya balık suyu + roux","Türevleri: Allemande, Suprême, Bercy. Tavuk ve balık yemekleri.","#efdca0","#d9c070"],
+["Espagnole (esmer sos)","Espagnole","Esmer et suyu + kızarmış roux + mirepoix + salça","Türevleri: Demi-glace, Bordelaise, Madère. Kırmızı et yemekleri.","#7b4a25","#5e3517"],
+["Hollandez","Hollandaise","Yumurta sarısı + eritilmiş tereyağı + limon (sıcak emülsiyon)","Türevleri: Béarnaise, Maltaise, Mousseline. Yumurta, kuşkonmaz, balık.","#f3d86e","#dcb93f"],
+["Domates sosu","Sauce tomate","Domates + soğan + yağ + baharat, kısık ateşte pişirilir","Türevleri: Provençale, Napoliten. Makarna, pizza, güveç.","#d4452c","#a82e1a"]
+];
+function soSvg(c,d){return '<path d="M16,34 H104 Q104,68 60,68 Q16,68 16,34 Z" fill="#e6e9ef" stroke="#9aa3b0" stroke-width="1"/><ellipse cx="60" cy="34" rx="44" ry="9" fill="'+c+'" stroke="'+d+'" stroke-width=".8"/><path d="M34,34 Q48,31 60,34 T86,34" fill="none" stroke="#fff" stroke-width="1.4" opacity=".45"/><path d="M104,40 q12,0 12,8" fill="none" stroke="#9aa3b0" stroke-width="3" stroke-linecap="round"/>'}
+var soH=SO.map(function(s){return item(soSvg(s[4],s[5]),s[0],s[1],s[2],s[3])}).join("");
+var soCard=wrap('🥣 Beş ana sos (resimli)','Klasik mutfağın beş "ana sosu"; diğer birçok sos bunlardan türetilir. Önce bunları öğrenen, yüzlerce sosu anlar.',soH);
+
+/* 4) Dana et kesimleri */
+var Z=[
+["1","Boyun (gerdan)","Neck","Haşlama, kıyma, güveç","#e9c9a0","50,47 86,39 86,85 56,80"],
+["2","Kürek","Chuck / Shoulder (Épaule)","Güveç, kavurma, kıyma","#d6b48a","86,39 136,36 136,85 86,85"],
+["3","Antrikot","Ribeye / Rib (Entrecôte)","Izgara, biftek, tava","#d98b7a","136,36 176,37 176,85 136,85"],
+["4","Kontrfile","Striploin / Sirloin (Contre-filet)","Izgara, biftek, kızartma","#cf6f6a","176,37 216,39 216,65 176,67"],
+["5","Bonfile","Tenderloin / Filet","En yumuşak kesim: biftek, Wellington","#b8434f","176,67 216,65 216,81 176,86"],
+["6","But","Round / Rump (Cuisse / Culotte)","Rosto, şinitzel, kuşbaşı, kıyma","#e0b384","216,39 268,49 268,100 226,101 216,81"],
+["7","Döş","Brisket (Poitrine)","Uzun haşlama, tütsüleme, kavurma","#c9a27a","86,85 136,85 136,106 96,103"],
+["8","Karın (flank)","Flank (Bavette)","Izgara şeritleri, fajita, kıyma","#dcc08e","136,85 176,86 216,81 226,101 136,106"],
+["9","Kol (incik)","Shank (Jarret)","Osso buco, haşlama, et suyu","#b39166","96,103 122,103 116,141 101,141 "],
+["9","Kol (incik)","Shank (Jarret)","","#b39166","226,101 256,101 251,141 236,141"]
+];
+var cz='<svg viewBox="0 0 300 150" width="100%" role="img" aria-label="Dana et kesimleri şeması" style="display:block;background:#fff;border-radius:8px">'
+ +'<ellipse cx="28" cy="62" rx="24" ry="19" fill="#efe6da" stroke="#9a8b78" stroke-width="1"/><circle cx="22" cy="57" r="2" fill="#333"/><path d="M42,46 l8,-10" stroke="#9a8b78" stroke-width="3" stroke-linecap="round"/>';
+Z.forEach(function(z){cz+='<polygon points="'+z[5]+'" fill="'+z[4]+'" stroke="#7a5b3a" stroke-width="1" stroke-linejoin="round"/>'});
+[["1",68,64],["2",111,64],["3",156,64],["4",196,54],["5",196,78],["6",242,74],["7",112,97],["8",178,96],["9",109,125],["9",244,125]].forEach(function(n){cz+='<circle cx="'+n[1]+'" cy="'+n[2]+'" r="8" fill="#fff" stroke="#7a5b3a" stroke-width=".8"/><text x="'+n[1]+'" y="'+(n[2]+4)+'" font-size="11" font-weight="700" text-anchor="middle" fill="#1d2433" font-family="sans-serif">'+n[0]+'</text>'});
+cz+='</svg>';
+var seen={},leg='';Z.forEach(function(z){if(seen[z[0]]||!z[3])return;seen[z[0]]=1;leg+='<div style="display:flex;gap:8px;align-items:flex-start;'+ST+';padding:8px 10px"><span style="flex:none;width:22px;height:22px;border-radius:50%;background:'+z[4]+';border:1px solid #7a5b3a;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center">'+z[0]+'</span><span style="min-width:0"><b style="font-size:14px">'+esc(z[1])+'</b><br><i style="font-size:12.5px;color:#8a5a12">'+esc(z[2])+'</i><br><span style="font-size:12px;opacity:.75">'+esc(z[3])+'</span></span></div>'});
+var meatCard='<h3>🐄 Dana eti kesimleri (resimli)</h3><div class="small" style="margin:0 0 10px">Basitleştirilmiş yandan görünüm. Kasaplar ve ülkeler kesimleri farklı adlandırıp farklı böler; bu şema temel fikri verir.</div>'+cz+'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px">'+leg+'</div>';
+
+var ALL=[["gdeg",degCard],["gkn",knCard],["gso",soCard],["gmeat",meatCard]];
+function put(){
+ var b=document.getElementById("cutsB"),a=document.getElementById("cutsA"),prevB=b,prevA=a;
+ ALL.forEach(function(x){
+  if(prevB&&!document.getElementById(x[0]+"B")){var e=document.createElement("div");e.id=x[0]+"B";e.className="card";e.style.marginTop="14px";e.innerHTML=x[1];prevB.parentNode.insertBefore(e,prevB.nextSibling);prevB=e}
+  if(prevA&&!document.getElementById(x[0]+"A")){var d=document.createElement("div");d.id=x[0]+"A";d.className="card s12";d.innerHTML=x[1];prevA.parentNode.insertBefore(d,prevA.nextSibling);prevA=d}
+ });
+}
+try{put()}catch(err){console.warn("guides",err)}
+})();
+</script>
+
+<script id="visitCounter">
+/* Anonim günlük ziyaret sayacı: rastgele kimlik, günde en fazla bir kayıt. İsim, e-posta, IP kaydedilmez.
+   Kendi cihazını saymamak için adrese ?sayma=kapat ekle (geri açmak için ?sayma=ac). */
+(function(){try{
+ var C=window.SEF_CONFIG||{};if(!(C.SUPABASE_URL&&C.SUPABASE_ANON_KEY))return;
+ if(!/^https?:$/.test(location.protocol))return;
+ var q=location.search||"";
+ if(q.indexOf("sayma=kapat")>=0)localStorage.setItem("sef_nocount","1");
+ if(q.indexOf("sayma=ac")>=0)localStorage.removeItem("sef_nocount");
+ if(localStorage.getItem("sef_nocount")==="1")return;
+ var d=new Date(),day=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+ if(localStorage.getItem("sef_visit_day")===day)return;
+ var v=localStorage.getItem("sef_vid");
+ if(!v){v=((window.crypto&&crypto.randomUUID)?crypto.randomUUID():(String(Math.random()).slice(2)+String(Date.now()))).replace(/-/g,"").slice(0,32);if(v.length<8)v=v+"00000000";localStorage.setItem("sef_vid",v)}
+ var ua=navigator.userAgent||"",plat=/; wv\)/.test(ua)?"apk":((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)?"pwa":"web");
+ var mode="";try{mode=localStorage.getItem("sefUseMode")||""}catch(e){}
+ setTimeout(function(){
+  fetch(C.SUPABASE_URL+"/rest/v1/visits",{method:"POST",headers:{"apikey":C.SUPABASE_ANON_KEY,"Authorization":"Bearer "+C.SUPABASE_ANON_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({vid:v,platform:plat,mode:mode.slice(0,12)||null})})
+   .then(function(r){if(r.ok||r.status===409)localStorage.setItem("sef_visit_day",day)}).catch(function(){});
+ },4000);
+}catch(e){}})();
+</script>
+
 </body></html>
