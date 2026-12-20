@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head><style id="nuEarly">#dashboard>*:not(.nuHome){display:none!important}#bar{display:none!important}html,body{background:#f2f2f7}html.nuDark,html.nuDark body{background:#101012}</style><script>try{var t=localStorage.getItem("sefTheme")||"light";if(t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("nuDark")}catch(e){}</script>
+<head><script>try{var m=/tasarim=(eski|defter|canli|bordo|premium|yeni)/.exec(location.search);if(m)localStorage.setItem("sefSkin",m[1]==="yeni"?"premium":m[1]);var sk=localStorage.getItem("sefSkin")||"premium";if(sk==="defter"||sk==="canli"||sk==="bordo"||sk==="premium")document.documentElement.classList.add(sk)}catch(e){}</script><script>window.__h0=location.hash;window.__sf=function(s){return String(s||"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/ø/g,"o").replace(/đ/g,"d").replace(/ł/g,"l").replace(/æ/g,"ae").replace(/ß/g,"ss")}</script><style id="nuEarly">#dashboard>*:not(.nuHome){display:none!important}#bar{display:none!important}html,body{background:#f2f2f7}html.nuDark,html.nuDark body{background:#101012}</style><script>try{var t=localStorage.getItem("sefTheme")||"light";if(t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("nuDark")}catch(e){}</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#182638"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" type="image/png" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Şef Asistanı"><title>Profesyonel Şef Asistanı · V122</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -2056,7 +2056,7 @@ if(/(avrupa|italyan|italya|fransız|fransa|ispanyol|ispanya|\balman|ingiliz|ingi
 return"diger"}
 function cuisineOK2(r){var c=$("cuisineFilter");if(!c||!c.value)return true;var w=isWorldRecipe(r);if(c.value==="turk")return !w;if(!w)return false;var g=$("regionFilter");return !g||!g.value||recipeRegion(r)===g.value}
 function cuisineChanged(){var c=$("cuisineFilter").value,w=$("regionWrap");w.style.display=c==="dunya"?"":"none";if(c!=="dunya")$("regionFilter").value="";renderLibrary()}
-function renderLibrary(){let q=$("recipeSearch").value.toLocaleLowerCase("tr"),cat=$("categoryFilter").value;let list=recipes.filter(r=>(!cat||catMatch(r,cat))&&(`${r.name} ${r.aliases.join(" ")} ${r.sub} ${r.ingredients.map(x=>x[0]).join(" ")}`).toLocaleLowerCase("tr").includes(q)&&(!window.libMode||window.libMode(r.id))&&cuisineOK2(r));if(window.libSort)list=window.libSort(list);if($("catalogCount"))$("catalogCount").textContent=`Toplam ${recipes.length.toLocaleString("tr-TR")} reçete · ${list.length.toLocaleString("tr-TR")} sonuç`;const __k=q+"|"+cat+"|"+list.length;if(window.__libKey!==__k){window.__libKey=__k;window.__libN=60}const __all=list.length;list=list.slice(0,window.__libN||60);$("recipeCards").innerHTML=list.map(r=>`<div class="recipe" onclick="showRecipe('${esc(r.id)}')"><div class="ri">${catIcon(r.cat)}</div><div class="rb"><b>${esc(r.name)}</b><span class="small">${esc(r.cat)} · ${esc(r.sub)}</span><div class="tagrow"><span class="chip">👥 ${r.base} porsiyon</span><span class="chip id">${esc(r.id)}</span></div></div><button class="fv" data-fv="${esc(r.id)}" onclick="event.stopPropagation();toggleFav('${esc(r.id)}')" aria-label="Favori">${(window.isFav&&isFav(r.id))?"★":"☆"}</button><span class="go">›</span></div>`).join("")+(__all>list.length?`<button type="button" id="libMore" class="btn" style="grid-column:1/-1;width:100%;padding:14px">Daha fazla göster (${(__all-list.length).toLocaleString("tr-TR")} reçete daha)</button>`:"")||'<div class="muted">Sonuç bulunamadı.</div>'}
+function renderLibrary(){let q=__sf($("recipeSearch").value),cat=$("categoryFilter").value;let list=recipes.filter(r=>(!cat||catMatch(r,cat))&&__sf(`${r.name} ${r.aliases.join(" ")} ${r.sub} ${r.ingredients.map(x=>x[0]).join(" ")}`).includes(q)&&(!window.libMode||window.libMode(r.id))&&cuisineOK2(r)&&(!window.dietOK||window.dietOK(r)));if(window.libSort)list=window.libSort(list);if($("catalogCount"))$("catalogCount").textContent=`Toplam ${recipes.length.toLocaleString("tr-TR")} reçete · ${list.length.toLocaleString("tr-TR")} sonuç`;const __k=q+"|"+cat+"|"+list.length;if(window.__libKey!==__k){window.__libKey=__k;window.__libN=60}const __all=list.length;list=list.slice(0,window.__libN||60);$("recipeCards").innerHTML=list.map(r=>`<div class="recipe" onclick="showRecipe('${esc(r.id)}')"><div class="ri">${catIcon(r.cat)}</div><div class="rb"><b>${esc(r.name)}</b><span class="small">${esc(r.cat)} · ${esc(r.sub)}</span><div class="tagrow"><span class="chip">👥 ${r.base} porsiyon</span><span class="chip id">${esc(r.id)}</span></div></div><button class="fv" data-fv="${esc(r.id)}" onclick="event.stopPropagation();toggleFav('${esc(r.id)}')" aria-label="Favori">${(window.isFav&&isFav(r.id))?"★":"☆"}</button><span class="go">›</span></div>`).join("")+(__all>list.length?`<button type="button" id="libMore" class="btn" style="grid-column:1/-1;width:100%;padding:14px">Daha fazla göster (${(__all-list.length).toLocaleString("tr-TR")} reçete daha)</button>`:"")||'<div class="muted">Sonuç bulunamadı.</div>'}
 function catIcon(c){c=String(c||"").toLocaleLowerCase("tr");const m=[["çorba","🍲"],["tatlı","🍰"],["salata","🥗"],["meze","🥙"],["tavuk","🍗"],["balık","🐟"],["deniz","🦐"],["et ","🥩"],["kebap","🍢"],["köfte","🧆"],["pilav","🍚"],["makarna","🍝"],["hamur","🥟"],["börek","🥐"],["zeytinyağ","🫒"],["sebze","🥦"],["baklagil","🫘"],["kahvaltı","🍳"],["içecek","🥤"],["sos","🥣"],["ekmek","🍞"],["et","🥩"]];for(const [k,v] of m)if(c.includes(k))return v;return"🍽️"}
 const NUTRI={
  // Değerler yaklaşık / 100 g yenilebilir ürün; kuru ve pişmiş ürünler ayrı tutulur.
@@ -9062,5 +9062,647 @@ try{put()}catch(err){console.warn("guides",err)}
  },4000);
 }catch(e){}})();
 </script>
+
+<script id="bigPack">(function(){
+/* 1) aksan/ı-İ duyarsız arama için yardımcı */
+window.__sf=function(s){return String(s||"").toLocaleLowerCase("tr").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/ø/g,"o").replace(/đ/g,"d").replace(/ł/g,"l").replace(/æ/g,"ae").replace(/ß/g,"ss")};
+/* 2) diyet / alerjen filtresi */
+var MEAT=/\b(et|kiyma|dana|kuzu|tavuk|hindi|piliç|pilic|kasap|sucuk|sosis|salam|pastirma|jambon|bacon|kemik|bonfile|antrikot|but|incik|kavurma|ciger|kokorec|kelle|beyin|dil)\b|balik|hamsi|somon|levrek|karides|midye|kalamar|ahtapot|ton |sardalya|uskumru|alabalik|morina|istakoz|yengec|jelatin|kemik suyu|et suyu|tavuk suyu|tereyag|bal\b/;
+var cache={};
+function algs(r){var a=[];try{a=recipeAllergens(r).map(function(x){return __sf(x)})}catch(e){}return a}
+function has(a,k){return a.some(function(x){return x.indexOf(k)>-1})}
+window.dietOK=function(r){var el=document.getElementById("dietFilter");var v=el?el.value:"";if(!v)return true;
+ var key=r.id+"|"+v,c=cache[key];if(c!==undefined)return c;
+ var a=algs(r),ing=__sf((r.ingredients||[]).map(function(x){return x[0]}).join(" ")),ok=true;
+ if(v==="gluten")ok=!has(a,"gluten");
+ else if(v==="sut")ok=!has(a,"sut");
+ else if(v==="yumurta")ok=!has(a,"yumurta");
+ else if(v==="kuruyemis")ok=!has(a,"fistigi")&&!has(a,"yemis");
+ else if(v==="vejetaryen")ok=!MEAT.test(ing.replace(/tereyag/g,"").replace(/\bbal\b/g,""));
+ else if(v==="vegan")ok=!MEAT.test(ing)&&!has(a,"sut")&&!has(a,"yumurta");
+ cache[key]=ok;return ok};
+function addSel(){var row=document.getElementById("cuisineRow");if(!row||document.getElementById("dietFilter"))return;
+ var d=document.createElement("div");d.innerHTML='<label>Diyet / alerjen</label><select id="dietFilter" onchange="renderLibrary()"><option value="">Hepsi</option><option value="gluten">Glütensiz görünenler</option><option value="sut">Süt içermeyenler</option><option value="yumurta">Yumurtasızlar</option><option value="kuruyemis">Fıstık / kuruyemiş içermeyenler</option><option value="vejetaryen">Vejetaryen görünenler</option><option value="vegan">Vegan görünenler</option></select><div class="small" style="margin-top:4px">Malzeme adlarından tahmindir; alerjik biri için ambalajı ve tarifi mutlaka kontrol et.</div>';
+ row.appendChild(d)}
+new MutationObserver(addSel).observe(document.body,{childList:true,subtree:true});addSel();
+/* 3) yönetici paneli: ziyaretçi kartı */
+function addVis(){var h=document.getElementById("adminBody");if(!h||document.getElementById("admVis")||!h.firstChild)return;
+ var c=document.createElement("div");c.className="card";c.id="admVis";c.style.marginBottom="14px";
+ c.innerHTML='<h3>👥 Ziyaretçiler</h3><div class="small">Her cihaz günde bir kez sayılır (kişi sayısı değil, cihaz sayısıdır). Kendi cihazın için adres sonuna ?sayma=kapat ekle.</div><div class="actions"><button class="btn light" id="admVisBtn">Sayıları göster</button></div><div id="admVisOut"></div>';
+ var ref=document.getElementById("admErr")||document.getElementById("admBak");if(ref&&ref.nextSibling)h.insertBefore(c,ref.nextSibling);else h.insertBefore(c,h.firstChild);
+ document.getElementById("admVisBtn").onclick=async function(){var sb=window.SEF_sb,o=document.getElementById("admVisOut");if(!sb){o.textContent="Bağlantı hazır değil";return}
+  var r=await sb.from("visits").select("vid,day,platform,mode").order("day",{ascending:false}).limit(20000);
+  if(r.error){o.textContent="Okunamadı: "+r.error.message;return}
+  var rows=r.data||[],today=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Istanbul"}),
+   d7=new Date(Date.now()-6*864e5).toLocaleDateString("sv-SE",{timeZone:"Europe/Istanbul"}),
+   all={},t={},w={},pl={},md={},days={};
+  rows.forEach(function(x){all[x.vid]=1;if(x.day===today)t[x.vid]=1;if(x.day>=d7)w[x.vid]=1;pl[x.platform]=(pl[x.platform]||0)+1;md[x.mode||"-"]=(md[x.mode||"-"]||0)+1;days[x.day]=(days[x.day]||0)+1});
+  var n=function(o){return Object.keys(o).length},ds=Object.keys(days).sort().reverse().slice(0,14);
+  var fmt=function(o){return Object.keys(o).map(function(k){return k+": "+o[k]}).join(" · ")||"-"};
+  o.innerHTML='<div class="two"><div class="metric"><span>Bugün</span><b>'+n(t)+'</b></div><div class="metric"><span>Son 7 gün</span><b>'+n(w)+'</b></div></div><div class="metric"><span>Toplam farklı cihaz</span><b>'+n(all)+'</b></div><div class="small">Platform: '+fmt(pl)+'<br>Mod: '+fmt(md)+'</div><div class="small" style="margin-top:6px">Günlük: '+ds.map(function(k){return k.slice(5)+" → "+days[k]}).join(" · ")+'</div>'}}
+new MutationObserver(addVis).observe(document.body,{childList:true,subtree:true});
+/* 4) boş ekran koruması */
+setTimeout(function(){try{
+ if(window.__sefOk||document.getElementById("bootGuard"))return;
+ var txt=(document.body.innerText||"").replace(/\s+/g,"");
+ if(txt.length>=80)return;
+ var d=document.createElement("div");d.id="bootGuard";d.style.cssText="position:fixed;inset:0;z-index:99999;background:#fff;color:#222;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font:16px sans-serif";
+ d.innerHTML='<div style="font-size:42px">🍳</div><b>Uygulama düzgün açılamadı</b><div style="max-width:320px;font-size:14px">Genelde eski önbellek yüzünden olur. Aşağıdaki düğme önbelleği temizleyip sayfayı yeniler. Tarifler ve hesabın silinmez.</div><button id="bootFix" style="padding:12px 20px;border:0;border-radius:10px;background:#b8860b;color:#fff;font-size:16px">Temizle ve yenile</button>';
+ document.body.appendChild(d);
+ document.getElementById("bootFix").onclick=async function(){try{if(navigator.serviceWorker){var rg=await navigator.serviceWorker.getRegistrations();for(var i=0;i<rg.length;i++)await rg[i].unregister()}if(window.caches){var ks=await caches.keys();for(var j=0;j<ks.length;j++)await caches.delete(ks[j])}}catch(e){}location.reload()}
+}catch(e){}},12000);
+window.addEventListener("load",function(){setTimeout(function(){try{if((document.body.innerText||"").replace(/\s+/g,"").length>=80)window.__sefOk=1}catch(e){}},2500)});
+})()</script>
+
+<script id="dedupeRemap">(function(){try{
+var M={"G-9af22e7a-538e-45f1-837d-8545956a4450":"G-cbc435e1-fba1-469f-ae40-38bef9a4fb56","G-00b88957-2545-4498-81e9-8d21335280f9":"G-ccb51bcd-d820-43b2-a254-c8595e9f1c92","G-beebdfd6-e6cc-4ba6-9eb8-88461f5c72c1":"G-dc079d53-1f01-408d-bb38-6f9c255bc966","G-892a7aba-c5d3-49ef-ad43-7e8fbbfee95c":"G-0f08ce71-651b-489f-9f92-e4fb8b8eaf33","G-33686ec7-af9b-4b1d-8da4-71d37124d324":"G-2e8081e6-1bd9-46b2-9f91-81f8fb6d481f","G-40a8ca09-8d43-4351-8344-6930835e0135":"G-2e8081e6-1bd9-46b2-9f91-81f8fb6d481f","G-879c5830-346a-4a9a-9230-dc361b6e60bc":"G-c9fcba65-8296-4295-9619-a04125f9c7f7","G-1338da09-d5c1-4da3-a2c0-932012c55795":"G-ea68b5f4-a7ee-411a-a2b3-ea000fc1784c","G-c4052d3f-0e71-4df7-a2c8-e2bd76ce5b14":"G-83e223b5-7a8c-4f9f-9076-44dca3d7c743","G-5266e4ac-8f92-4ed2-868b-1f180ac6b688":"G-83e223b5-7a8c-4f9f-9076-44dca3d7c743","G-d3e59f7e-aaf0-4b3d-9450-25a28403dd07":"G-cf237c80-9d33-46fd-aa6d-8790dd050a59","G-0cc022f1-4a2a-401a-8efb-ce1ff312fd73":"G-cf237c80-9d33-46fd-aa6d-8790dd050a59","G-fdcd87d1-0997-49e9-ba01-69cd63d51a68":"G-cf237c80-9d33-46fd-aa6d-8790dd050a59","G-3d2166d8-69fe-4832-ba9f-851e281109f2":"G-cf237c80-9d33-46fd-aa6d-8790dd050a59","G-5cb9dd06-b520-4bce-801e-f1bb9ab5300b":"G-9a268d86-208c-4070-a326-71714e70bc06","G-eb2ea3c5-4329-4596-b40d-69f08cb77a96":"G-9a268d86-208c-4070-a326-71714e70bc06","G-5c9d0a17-265e-4104-8d53-92847bf8e24f":"G-9a268d86-208c-4070-a326-71714e70bc06","G-0290d8a9-ab9a-4482-90f4-35fd86768fee":"G-e43d3734-d44d-454b-ac19-3eae50443486","G-521ce5bb-fd63-411a-81e1-259c8d22b748":"G-e43d3734-d44d-454b-ac19-3eae50443486","G-135625d5-55c9-46a8-ac95-048ef1c4f1f5":"G-e1c778a1-e822-4173-a5a9-67f8271b8cba","G-87c29ffb-7b1f-49d0-90cb-f745dd893dc1":"G-e1c778a1-e822-4173-a5a9-67f8271b8cba","G-b28b9085-e380-4f18-97f6-518751d3ce2b":"G-76aa5621-5183-4305-ba6f-d0df3289c7c2","G-fe9cf54a-0013-459e-873c-eea23c364c2a":"G-76aa5621-5183-4305-ba6f-d0df3289c7c2","G-882895c2-20be-45b5-b703-c98ef43418b4":"G-8d07a1f9-d9a1-4019-884d-40462ba9332b","G-8cc10fb4-7ad1-4f17-bed4-3083a5280a53":"G-36acf309-53f3-4e1a-a426-92d4ba1ed6b1","G-401e8420-f337-4177-844a-ef52162a0658":"G-7cd3fa77-8bac-4374-b746-432ea800b86c","G-12ca0852-df52-41ea-a412-269c1474e446":"G-7cd3fa77-8bac-4374-b746-432ea800b86c","G-c6d24c26-b7d8-4f26-a234-ef661d51a750":"G-7cd3fa77-8bac-4374-b746-432ea800b86c","G-e9d092a4-259b-4384-a772-3f61aa0c3b05":"G-7cd3fa77-8bac-4374-b746-432ea800b86c","G-b9d170b8-54e2-46dc-bcef-dfcc08ae0839":"G-02af750d-5155-4df8-9b80-8fb31f08deaa","G-3821c9db-8082-465d-accf-55be0ef92ea8":"G-e2eebe04-cad9-4bbf-b162-15e5b9e53058","G-a96f62ce-ad4f-4156-a27f-096f1b960eec":"G-e8dd3829-b839-4a36-b66c-11b29e4d4727","G-1de28295-8ea2-4a3d-9875-b2cd38529186":"G-e8dd3829-b839-4a36-b66c-11b29e4d4727","G-37b9ec35-04fa-4a0a-bf25-598110cb6d5e":"G-e88e0595-51fa-4df6-badf-0321f9ad9ce1","G-f9ac55b6-74b5-4060-8090-9e431d229dcb":"G-df8d37fe-9f25-4f20-b53e-380afb646a75","G-7352c160-41d9-489d-89c1-e99404b88877":"G-239a4fbb-e26d-41e6-8077-c99950987f6e","G-ec8940b2-5d9d-4b94-a0c0-9b26c35991c8":"G-7e04fe26-e7ef-4b28-80a0-33a1693971de","G-daa1edd8-ed85-41b0-a121-0987717c3e4c":"G-fe8937c4-6a81-4f82-ac89-b659f9f1d1e0","G-b9948b70-da80-4e21-8b33-fef5b01ec922":"G-fe8937c4-6a81-4f82-ac89-b659f9f1d1e0","G-fa602fdb-7c67-44e7-8d5d-6b0f36d979bc":"G-75024d9b-55d1-4102-9a00-8d90beb4b734","G-40f278f1-aad6-460b-9c29-5a56a833788c":"G-75024d9b-55d1-4102-9a00-8d90beb4b734","G-fdc9b8ab-8768-487f-bc37-c8cce87db6c9":"G-d4279735-b0c4-4a57-9aff-2f293b70026f","G-e3d80a4a-27e7-46b8-8a59-95378d1eddcc":"G-10739b2f-fcae-42c4-b7f5-2bbce9d33c42","G-f171d80f-a234-4969-9d07-f0d0ea20f7cd":"G-10739b2f-fcae-42c4-b7f5-2bbce9d33c42","G-2f280500-16ec-4af5-a5d8-bdfa0cf19389":"G-10739b2f-fcae-42c4-b7f5-2bbce9d33c42","G-840b0e39-2430-4183-8146-eb80d2d7f4d0":"G-10739b2f-fcae-42c4-b7f5-2bbce9d33c42","G-323b834e-826a-424a-88e2-fe26c791bd76":"G-2a127f8b-b0cd-47c6-9267-5e979ecb79b6","G-07822472-c435-4e7e-9e0f-01bf13397784":"G-2a127f8b-b0cd-47c6-9267-5e979ecb79b6","G-94488a5b-76b4-44f4-8534-b6151749bb4e":"G-db82c5b2-e7f4-4de9-b7a5-3bc2835019e2","G-3f77e231-22f5-4e67-9c84-bb56ecdc7752":"G-db82c5b2-e7f4-4de9-b7a5-3bc2835019e2","G-06aeab79-9a2e-467b-8c1e-fc4220e211ee":"G-231b6467-fbc7-4b72-aff6-4468cbca2680","G-1f5b5e71-54d4-428e-aae3-cc0fdf40c523":"G-231b6467-fbc7-4b72-aff6-4468cbca2680","G-34fc59e3-c429-4aaa-a392-551abd5fb096":"G-231b6467-fbc7-4b72-aff6-4468cbca2680","G-914b99fb-bf04-4c99-a155-1d3143bb6317":"G-231b6467-fbc7-4b72-aff6-4468cbca2680","G-e32c28a4-edad-44c7-a124-7613aaa67fb7":"G-d3bf7444-a83d-47c5-8ed4-95e3939956d5","G-b87c7dfb-640a-4632-9af0-2f2675ec1cbb":"G-13634fc6-8a23-4288-93b8-b5813734d70b","G-e930ca9a-9762-439e-8392-dceb78e81ed7":"G-1bff3045-b093-4805-bc4a-a0b2d0305ce6","G-2253d0c3-be2e-4b9c-be52-91a85b401792":"G-29bb7bbe-21e5-41e1-a44f-816d75d73d88","G-56a91a4b-2f88-41d7-88cc-4d60cffc6fb3":"G-f0f9bae5-02c4-4753-ba1d-73383e8b33ef","G-9179036c-9448-4d56-809e-000d63a9d73b":"G-1613ba31-65f2-4a21-8402-b20734c19cdf","G-cb46e08d-6b56-42fd-aacb-fe669d6ccb54":"G-09d1986c-ca34-4984-8c9d-2b21b4e0a2a3","G-3d80b9b3-3453-4464-af8b-865cdf789590":"G-0d478b70-8183-4d40-9520-ef0c92bc17a3","G-de06beef-ba1c-4451-b1bf-a45f19aa0693":"G-af3f6beb-6abf-414e-a969-51a7ad975cfa","G-e6484bdb-b545-43af-bc36-a08bc20801a5":"G-4b4033c8-ee76-4d71-a049-5fe26a15415c","G-80ebcca4-4d9f-4de7-8159-794a0fb2879f":"G-4b4033c8-ee76-4d71-a049-5fe26a15415c","G-193b8348-3d57-4cac-b045-0d2742b9d1c0":"G-e7a7c5d6-2d6f-4fa5-aea9-749812af1c4d","G-ad914489-9fc9-4b59-a07e-9c18c8ec3478":"G-8786364a-e921-4f70-9b80-87a908ef9ad2","G-740e30ef-5e20-4c11-b0b5-3c4ac294fc04":"G-8786364a-e921-4f70-9b80-87a908ef9ad2","G-37b2bb1b-7a3a-4a3a-bc6e-1eff2c08acfa":"G-8786364a-e921-4f70-9b80-87a908ef9ad2","G-9fa39e57-a555-4e9e-8405-85e2b051c98b":"G-8786364a-e921-4f70-9b80-87a908ef9ad2","G-935caa1e-257c-4f59-a63f-e7a0b34095ae":"G-f5367119-067f-4dfa-bab7-796592cfecd8","G-69d69fd1-2a35-4563-a6b5-be086c47da0a":"G-a58bf076-e35a-444a-8b8c-9fce63ccd215","G-e5b683bc-9144-4aae-ad32-e954310e6313":"G-01514c99-c51f-44ba-811f-7d18fc03b5e3","G-9b821600-4957-494a-bf80-a9f437343f0a":"G-01514c99-c51f-44ba-811f-7d18fc03b5e3","G-7caedbbc-9967-4946-9913-22b7d2abbc7a":"G-01514c99-c51f-44ba-811f-7d18fc03b5e3","G-dfe0b176-a25c-4344-ae46-4d10d36cc1af":"G-e51a3435-1b75-4d8b-a7c1-3f3cb8f70099","G-c57f5cfa-e17a-4a77-bcac-062d8f84b5e7":"G-1b6b1e30-eba3-40b1-bc96-e55acbd298c0","G-8672bbd7-6b30-4177-8297-761ab13b630f":"G-6994acc0-4dd0-43cf-89b7-60ec72dcf328","G-50853e43-efb0-4b16-9fa4-245038476c0c":"G-8752a2b5-332b-4af8-bfd7-547d829180bf","G-69dfd51a-d1d7-4de7-8a6d-4e28a728c0d6":"G-c13061b2-a9fd-469e-95f4-133d2336cf01","G-ceb5ad43-1315-4e3b-8a93-52f4532933a2":"G-88bf53c4-ae3c-49c0-a7c5-b1f5feaf1b1c","G-2cfc8327-34ad-4c19-8837-9d91f6d86377":"G-bc84df6f-9bb7-4652-beb6-4934b118e334","G-af8203a6-50e1-488c-a6e9-432569a4dba3":"G-5771f129-98cd-40a7-88a4-4e957e20ec04","G-2c4fc4d3-9de2-4609-9810-d34f27603552":"G-5771f129-98cd-40a7-88a4-4e957e20ec04","G-887a635a-105b-408d-b1b7-9c0c7661e627":"G-de460412-ecdc-4e94-9b28-719720d5aa40","G-deb8097a-8c57-4373-ab02-ae6d9210048d":"G-c14ca614-83c0-4669-b3e4-ba4f212238ec","G-60533245-bd6c-4ddd-9ef2-5d0d177be306":"G-f7b7b141-f5b0-48eb-b0d0-628e493cb62d","G-efae95f5-56e1-425c-9c69-20499b2dbfe0":"G-0aca5a28-930b-4a6a-b554-8726dc4e75ba","G-d9a88c31-28f5-4114-b068-9283050e89f7":"G-298b31aa-25f6-42de-8f28-7f35fb5b7425","G-a6d72f90-671b-4103-b8d0-b65928eadf77":"G-3a3f3131-7dde-4fb4-b547-9680d3ec1f53","G-8f49a260-8623-4f6e-9aac-e41e4a5de42d":"G-6284fa80-a562-4ddc-a36a-152fefb3f694","G-67a3629f-e612-4af5-b91e-53d58575b5e1":"G-309daf17-6953-4441-a3fd-503887b8a822","G-6aa1036d-c41a-460e-8374-763643aa7785":"G-309daf17-6953-4441-a3fd-503887b8a822","G-8411d285-1c84-4336-bd3c-b9a3a5ca2e9e":"G-c190a7af-ecfc-4225-9ccb-e4362a9bbb8d","G-58925362-e010-4c4a-9486-7da5862d27d1":"G-64977f43-d961-48c7-ad23-67c4eb07fd06","G-8055eeae-3c4b-489c-a8fb-5347ffc6b658":"G-e79af32a-cc5e-47e7-843f-aecad7cff93c","G-6ebc3ebe-a080-406d-a96a-d6221c8509d5":"G-f31af9b5-0171-409a-bbe7-5ff0b2965ba7","G-029e2072-8991-4113-a49a-892e71c14869":"G-ea3c37bd-6674-4cf5-934a-750a825e6e5f","G-e5d6adac-6259-4a35-b4ce-6fb384f4ce88":"G-ea3c37bd-6674-4cf5-934a-750a825e6e5f","G-9cf4c7f0-bbf2-47f7-9c7c-41e800060e31":"G-ea3c37bd-6674-4cf5-934a-750a825e6e5f","G-9cfb8206-8a4a-4253-9d76-fbe4d1bad246":"G-6346c789-cf69-423a-89b9-cc6d93bcaf24","G-7a06e0d1-af4b-4ac5-bc8e-86fb6ad19590":"G-6346c789-cf69-423a-89b9-cc6d93bcaf24","G-70f29d7e-a07e-4ee7-b138-4fcb770a4679":"G-cb33c63c-e427-42ca-8060-9e3e957fe0a0","G-c789d47c-4d28-41a2-8fda-646c5fd5b2cf":"G-2ede6df6-f570-4438-a722-e3a2fa817112","G-a4ef1fde-2dba-48d9-9dde-6a0ac46006e8":"G-9d12bc11-6f03-4336-be98-1c776055fec1","G-20536628-b87b-4141-91e1-9caa493fc51f":"G-11925f40-7878-4b10-bb32-ee885d09e8f9","G-aaa18f14-fd51-4e4e-a226-dff0df02e4be":"G-11925f40-7878-4b10-bb32-ee885d09e8f9","G-ad032db0-b806-4d8a-8c82-f4883f6c6f85":"G-e5e25635-1ac8-4b5b-90c1-4ef9f4538bb3","G-e213f8b6-987e-41a4-8435-797609dead6b":"G-40cc4c15-0fce-40bc-9755-3430d06f0da4","G-329dd9db-c0d3-48fe-945e-c6a40a64855c":"G-8ec195ea-c23e-4a11-bf7c-f27213708a7d","G-d8039f93-310d-492a-a2e4-478ebf455ec9":"G-2a36a778-2476-42a3-b704-841c814d23d1","G-8b2c09b9-44a0-4fc0-a91a-b746e912863d":"G-55b5ec89-a4da-4e15-bfc6-5689f54bc96d","G-bde748a0-e66f-4e01-a8ee-60adc9dd411b":"G-61717c87-7cb3-40cf-997e-2a85f435b9a9","G-39c0cd39-764d-404f-a00c-70f3051afd0e":"G-61717c87-7cb3-40cf-997e-2a85f435b9a9","G-24421fe2-0b5b-4abb-9b3b-22d60779b420":"G-61717c87-7cb3-40cf-997e-2a85f435b9a9","G-fb448477-3676-411b-9b9b-e17a8429de73":"G-bdcab6a0-ea3a-4d00-9334-8b8be8a4c3ba","G-d8d46932-5a54-47b9-a93a-106afa573bc5":"G-2b93bbea-c511-49a5-a299-ab02d1de8a10","G-783fb766-fcad-43af-8499-bb22b06f89bb":"G-fc4b1b7d-3eea-473e-8d8f-83756f1353e7","G-d8dd0feb-fb19-4f7b-b68e-3433e1bd4edd":"G-9c9e1b12-73a9-451c-8932-5b37c5fa25e5","G-aaf573a0-6cf4-45d7-8c0d-0cb967b000a0":"G-ab0b6087-6cc2-46e6-9a53-734ec855066e","G-9a7480e3-eda9-4faa-86d3-c9c71afab0c7":"G-f58ffd95-9e25-4f51-8050-5fb0a4fe66b4","G-6c9c4437-5001-440d-9830-d13ce44d8f26":"G-c00d2a4b-da8c-4172-ad55-042a27845fa8","G-20247ce4-f428-4e09-951a-82f93b6ba60e":"G-c00d2a4b-da8c-4172-ad55-042a27845fa8","G-af413ac7-ea2d-46f4-95c3-1abaa1e377ee":"G-d19a3360-b4d7-4172-9c95-8bc5607509a5","G-2672b0ed-cd6d-4683-9a19-eb21d88c057c":"G-d19a3360-b4d7-4172-9c95-8bc5607509a5","G-4718e0e6-ccf6-4e24-9a88-415d2f319be0":"G-91ebd6ab-1c98-4d96-b4db-52a9702df31f","G-5e9339ed-5090-4be0-99e1-a3230c3e4634":"G-66a31813-a39c-4d47-b172-fe4a23fbf7ad","G-4afb46c0-e0e6-4bd5-a45a-6629447ba7d0":"G-af09bf7a-c2d9-490d-b497-a5caeaa473ba","G-f78ffa77-830c-4087-9367-703d33eb88ee":"G-af09bf7a-c2d9-490d-b497-a5caeaa473ba","G-3c3f90b3-ce3b-4c29-9454-68d38e9c9f83":"G-af09bf7a-c2d9-490d-b497-a5caeaa473ba","G-724eb742-6c90-4eee-9ce0-d335cb5ba939":"G-af09bf7a-c2d9-490d-b497-a5caeaa473ba","G-efbb92e1-4564-46da-8285-774274391e96":"G-af09bf7a-c2d9-490d-b497-a5caeaa473ba","G-3140315a-6b2c-464f-8da9-b81d92d9ac32":"G-af09bf7a-c2d9-490d-b497-a5caeaa473ba","G-ef276753-9767-4a32-9149-94f365a28c7f":"G-380ab5e6-7468-4619-8113-3a4df6255645","G-70709383-a719-4783-b17f-a6651f7bbe3e":"G-d6cb72c3-f355-4acb-bb9f-6e636e8bed1e","G-e5a47c15-1008-4013-beea-b44a34d82f65":"G-d6cb72c3-f355-4acb-bb9f-6e636e8bed1e","G-eabce6c7-1d61-48a8-9c6d-d586d10ac4da":"G-d6cb72c3-f355-4acb-bb9f-6e636e8bed1e","G-5e1223c2-b060-473f-a77a-ac6fd8f14a4f":"G-d6cb72c3-f355-4acb-bb9f-6e636e8bed1e","G-6a137e9a-a6b7-48e2-8a8a-92e179859221":"G-0b1231aa-da2d-418c-b866-0c871885b1f8","G-31bc3fbe-8d64-4829-a80f-c5cbab10b9be":"G-0b1231aa-da2d-418c-b866-0c871885b1f8","G-470509b6-a3a3-4e9b-8e1c-5ed87281f0be":"G-0b1231aa-da2d-418c-b866-0c871885b1f8","G-5bef517b-4069-4659-b328-018e7ee5393a":"G-0b1231aa-da2d-418c-b866-0c871885b1f8","G-818a6877-3db0-428f-bd73-06d43226cbaa":"G-0b1231aa-da2d-418c-b866-0c871885b1f8","G-65d0eb42-388c-4d61-a1a8-ea99c193973a":"G-05b08320-a680-400a-83ce-aad3a5001299","G-bbdb8743-9804-472c-b0a7-263e8099cf1a":"G-e406bb3f-9498-46c6-ab92-df47fb62da22","G-686648c9-7b64-4176-9f6b-5e05f5e566e3":"G-e406bb3f-9498-46c6-ab92-df47fb62da22","G-13548535-fd18-4964-b576-0f2ca2b9379c":"G-2647055f-f98c-418a-9a88-2ac2733f8669","G-7ab41f8a-d962-4a48-a38a-94abce7cf1b4":"G-5301c597-a1b0-41d8-b0f7-56efa1541aff","G-9b197420-5ea5-4a7f-a7a3-248f11b662f6":"G-a4cd4587-4305-4e84-9f09-d8ad74b9ea4a","G-dfe4a7e0-e262-4410-acd6-c6a0669fc44b":"G-a4cd4587-4305-4e84-9f09-d8ad74b9ea4a","G-cd2bcd74-f97f-4e8e-9b8e-c9d850f71192":"G-a4cd4587-4305-4e84-9f09-d8ad74b9ea4a","G-66599f02-213c-4bf9-a78b-1cb878ede266":"G-edec16f5-3481-4a2b-8b95-8b616611a912","G-7c4be19f-8e73-4e27-be3d-f876fb0a13fe":"G-edec16f5-3481-4a2b-8b95-8b616611a912","G-c91c2a05-1416-4fd6-95bd-c1d406e97c2e":"G-7840c3e5-424e-4792-97a3-e689347a16b9","G-630bdca7-0433-477f-b898-235b31f7077f":"G-557e2a9c-8acb-4c02-8f51-7caa956fe62c","G-f6830471-e1cf-4a0f-969c-bfd7d2630f55":"G-a5ef91a0-8830-4a09-a9c3-14e1b706da2a","G-e94ef89f-33ac-49b3-ad4c-f7c166eb92a5":"G-a5ef91a0-8830-4a09-a9c3-14e1b706da2a","G-7dd539ca-1183-4ad8-88ff-b8b4cca317f3":"G-a5ef91a0-8830-4a09-a9c3-14e1b706da2a","G-ea6b5ef7-18a1-48b9-91d5-a5ec2cb5de85":"G-ed4d8af7-b989-4097-9065-5be562adf9ee","G-3a715981-45d4-488d-8b64-c5828b59a7dd":"G-92b2b145-403a-49b8-a6ba-c8fbf312b0f2","G-3e91d4bf-5131-4dd1-a3bc-46bbbbc4f1c1":"G-92b2b145-403a-49b8-a6ba-c8fbf312b0f2","G-c6ad00c1-b056-485f-b44e-d30184f8aa3e":"G-f8bfab18-8494-4053-800c-45ef14aa691f","G-b73d5bd5-b783-42b8-b4b6-9b841edfee08":"G-f8bfab18-8494-4053-800c-45ef14aa691f","G-fd3723bf-0463-47dc-8aef-4ebbaeaf9d20":"G-f8bfab18-8494-4053-800c-45ef14aa691f","G-c7d115a0-dc91-4bdf-aa6d-4f4d13d83efc":"G-3e67a81c-da1a-4d0d-b0ce-252d31ef9447","G-ab6b818b-f0fb-443e-bbf4-bb964ffca1e7":"G-3e67a81c-da1a-4d0d-b0ce-252d31ef9447","G-9ad731b5-5c99-4721-aa07-242e9cd6b4df":"G-0c7c7694-e44d-4297-8593-2f644e36bf3a","G-dc170915-6000-44f4-bb7a-63201095899f":"G-694ada6d-743c-47d5-bab8-8a99c0532ab3","G-11c05c56-8c70-4788-a9a7-4b4ee87abbac":"G-f405aad0-babb-4b0b-a242-71016f2f7e8c","G-b43d46f1-1f7b-421d-9517-541411589b1b":"G-84afab58-e504-4af0-9785-5cb9da04086f","G-20f51bce-a4de-4b4d-82f5-94a78d07cb30":"G-654e31d7-829a-4780-8570-fd5191ed49e3","G-0020f3cd-42aa-4e58-abc4-884cbce498c3":"G-8db2bfb9-e076-446c-a3b3-33084c0bb830","G-a18a4cfa-806d-4d4c-9936-57dff6896933":"G-676abd49-0ac1-4ea9-9a7f-a39c2e33e0c8","G-bf30674a-6e3e-4b84-aa84-d80e29c8c874":"G-27002590-80cd-46a5-8901-c67a9df3b5b2","G-475df111-96ec-4542-b3cd-81e98ec23b25":"G-bf2e10da-c237-4630-84a7-86d54d9f90f3","G-326c1e47-df4f-48a6-a33b-b6fbdb6d9216":"G-bf2e10da-c237-4630-84a7-86d54d9f90f3","G-fa0dc08f-9bea-4771-8310-1578f1f76216":"G-16200e7d-cb4a-4cb5-8ec0-840a89061765","G-cc04410a-5eba-4e7f-924a-ad687513601b":"G-16200e7d-cb4a-4cb5-8ec0-840a89061765","G-6c00d440-d621-4f28-8101-3f22fd713a5d":"G-41ac4143-96ae-40bd-bada-8f526b921bde","G-f4059b01-a3a3-4b23-8ea5-9c8cb0a8b32e":"G-6450a510-8280-4c65-838e-fb32d7b4d1b1","G-0e66ffef-d2ed-4a3b-af98-9cc9839dca34":"G-77d85c54-7c80-4ae7-b4b1-31a534a3cb5e","G-372e39b5-5be9-47dd-b13e-1dc90baa0194":"G-fa87a137-c421-44a6-87c8-148e1c3935b2","G-54c3a40a-ff46-447c-add3-5ff78049ac3e":"G-fa87a137-c421-44a6-87c8-148e1c3935b2","G-bdb581c8-2ac2-47a9-ae0d-9345bc614e90":"G-5c03c82c-42a3-4c15-950a-66390e63e6b4","G-64918d18-0ac2-4fe9-ad20-a4223cdd12b1":"G-f762172b-51ab-498a-9cc0-5c8b8a428cd7","G-5e7cae90-ca4f-404c-866e-30d8023d1913":"G-5fcbbb9a-e71e-4079-a4a9-c4a7f9a4de1a","G-922d3816-47a5-42d6-bf66-3c022535bd8c":"G-55a7e90b-2964-40dd-b434-344245335ca2","G-b8c63a1b-5ad0-484b-abfa-dbca39a58f9a":"G-55a7e90b-2964-40dd-b434-344245335ca2","G-a2d5ae66-991c-4f57-b108-0da8793be7c1":"G-7066aca9-d1d6-4dda-8b30-ca93fca7ca4a","G-29733026-6407-4a60-8328-bfb9dd51f7d8":"G-7aa36ddf-b656-4c5a-a274-bc3aaccbcdd7","G-eb00d988-49d9-4e75-9097-c3a9c28b6538":"G-ad407033-7747-4aeb-a0b1-62e49f6aeca9","G-44ecb137-292a-4d1a-8397-250b5458a76d":"G-7ff72ae3-fe47-4b4e-819b-d242bf9d0e15","G-088e1fa9-8fdb-4229-89e6-a42c40bb74ed":"G-3656f52d-9639-4b55-8b7a-e5e60a7a6f4a","G-5ffcdd12-ecc1-47d5-96c5-7c82e7c22d7a":"G-22268114-98cb-47ee-9146-7cddaa051789","G-878b71c9-0e25-42d7-9e83-605f2222f002":"G-22268114-98cb-47ee-9146-7cddaa051789","G-f64319c6-ccc9-4936-9d06-d7ba2abb00e9":"G-22268114-98cb-47ee-9146-7cddaa051789","G-efa19382-e6c7-4f16-9caa-5e9d31171603":"G-22268114-98cb-47ee-9146-7cddaa051789","G-174ad83f-e42a-4842-b602-00c7645d5d01":"G-6cbf2ecf-5540-4632-9682-682df3b65bea","G-19edf554-86ad-46ed-adba-c2acd9a86a08":"G-62bbd4d6-a2da-49a8-9ec9-dd9a10a004db","G-ac9a8669-779c-41de-83a4-62cf769256e6":"G-62bbd4d6-a2da-49a8-9ec9-dd9a10a004db","G-02ae6382-acfd-460c-ba2b-07ac194a7bf6":"G-62bbd4d6-a2da-49a8-9ec9-dd9a10a004db","G-b1239ffe-9d65-46e2-a2e7-9ef29dd9f123":"G-62bbd4d6-a2da-49a8-9ec9-dd9a10a004db","G-0384d8f2-538b-4c16-bc0b-a8681c8f995a":"G-62bbd4d6-a2da-49a8-9ec9-dd9a10a004db","G-459726e0-64f9-47a2-a34c-2ec4fc93946a":"G-d3f4a949-3237-4dbd-9f2b-c8ca681f58dd","G-3698f7c2-dcbc-45f2-84f3-369aaf64953f":"G-d3f4a949-3237-4dbd-9f2b-c8ca681f58dd","G-1538768e-ed17-4a53-b40d-efdf5735edf4":"G-5c08002e-a02e-4391-b7a2-4a3911b36149","G-4eb0f7ce-7445-430c-833c-e85e7e8d6d0e":"G-5c08002e-a02e-4391-b7a2-4a3911b36149","G-bba8e250-c8e4-4a9d-b3d0-0f901b35066f":"G-5c08002e-a02e-4391-b7a2-4a3911b36149","G-6980d0b2-f4e9-4c85-9278-4640e078c973":"G-1d590b22-bdc8-4331-916c-017a0c0c0c66","G-4d085b9b-ab7d-493a-abda-cf9d353d4ece":"G-2f129523-c395-426f-aa62-5fcd682e013e","G-2f3cc910-a9a7-4906-b655-7e350f5b9fc4":"G-1e04ea23-5ca6-473a-b586-2e5a5e0818ef","G-ce134827-0ef0-418b-9075-260cfec63f16":"G-4ade217d-0098-4788-8f5f-2522239b3e08","G-1a7c9663-c7e6-434f-a5f1-3b1185b1f886":"G-4ade217d-0098-4788-8f5f-2522239b3e08","G-b958e109-f5ba-4636-9d8d-63817d8e8681":"G-4ade217d-0098-4788-8f5f-2522239b3e08","G-bd3f3cd6-61a0-4d8a-a159-1ae76e788f61":"G-21d36824-9c16-4b5e-8fcc-2cdee7778f1f","G-04ff952b-fff4-474b-a7b1-5be394309593":"G-994fe2da-4ee7-4473-8a92-24fceab8c199","G-23f15ca3-702a-40d4-aa54-93aa6c12a03c":"G-f740b0fe-d797-4c6b-a5c8-904e78c5bc62","G-561602ee-69a5-4b2b-be2e-a9dac942b695":"G-23e57b80-583c-44e4-9f7d-6c19edb2b75b","G-16223acc-83cd-45e9-9c1d-6e209e04a53e":"G-23e57b80-583c-44e4-9f7d-6c19edb2b75b","G-2ddafc0a-4d6c-458f-b477-edd213741ccb":"G-adb7c6f3-29e7-4f0c-a4ce-64d13a89cf74","G-b1c1d251-47b6-47fc-8eab-639e35afb438":"G-adb7c6f3-29e7-4f0c-a4ce-64d13a89cf74","G-49019a08-b434-436c-b30b-029f89f90e5d":"G-07d8b82a-324b-461b-bd08-dc480cb4a10a","G-e1157af8-932e-4f49-81bc-2d2fef1c5183":"G-07d8b82a-324b-461b-bd08-dc480cb4a10a","G-3607de55-fe30-40d7-9338-25ef82258b87":"G-07d8b82a-324b-461b-bd08-dc480cb4a10a","G-dcee0283-e6cc-4c48-ac80-ff29699ae74b":"G-07d8b82a-324b-461b-bd08-dc480cb4a10a","G-8c668cd3-97a2-41b7-b682-f6bf746dc91d":"G-07d8b82a-324b-461b-bd08-dc480cb4a10a","G-ca460378-cfd5-4c70-bba6-1002a668b36d":"G-66680c3d-789e-4b4b-bd78-36daec0570dd","G-d1e517ac-598b-4410-9e0b-acb7f547a2bd":"G-659d5763-1212-433b-91a9-43fb0957fdfa","G-c12c73f8-b49d-4943-aa96-a866292646aa":"G-659d5763-1212-433b-91a9-43fb0957fdfa","G-aa441efe-947a-41fb-9744-4d272c427e76":"G-659d5763-1212-433b-91a9-43fb0957fdfa","G-6cea05c2-c485-4f00-bb42-84193e7c96fb":"G-659d5763-1212-433b-91a9-43fb0957fdfa","G-3b3dff0e-0663-4a1d-a0d7-a96c731fbbf8":"G-7a4ca8ff-5492-4ff1-a662-74cfd35d8a16","G-bfb975da-96d4-4674-abe6-3b27a6d376d2":"G-7a4ca8ff-5492-4ff1-a662-74cfd35d8a16","G-a3b31b6a-58a9-4e19-ac1c-99465995027c":"G-7179d830-c0ea-4249-90c2-8fec1ce3c769","G-c9f2e453-ad63-4cb8-b394-73c16b9d8e6c":"G-fe1e0bc7-e56e-4072-b928-cadeb844a9f6","G-e6d68905-19fd-4fc9-8519-a70440da7d1f":"G-9a149bed-3ed4-41db-87a6-88875c9878c9","G-43f1b8a8-e214-44e0-ab60-f9537eb9fb00":"G-9a149bed-3ed4-41db-87a6-88875c9878c9","G-a5134dad-81cf-43d4-965b-dc3bd0a1fc23":"G-39a9c05e-39de-4847-9df4-e14bc8b04090","G-2b849f79-869b-4367-98c6-309c0cb543d7":"G-655f6664-5cb5-4b98-83f3-4fc97ae49c76","G-913068a5-7f0f-4638-b289-05655f4fc6f4":"G-cd782b1c-6a10-4017-bed2-439e482a6886","G-07ee248f-99f2-4172-a3d4-dc38a2fcc1f2":"G-37c50265-4c0f-4737-9ddb-59874ae8393c","G-3dcad33d-1ddc-4f0d-af2e-73a29f04874d":"G-b9aa6c36-fc1c-4bf5-b086-fd335f35a72c","G-745b1fb2-3fa2-4034-8414-2971da217073":"G-cb347d80-cac5-4a13-b819-9fcce1a18952","G-0d984710-7542-41d3-a383-1a79510c66a9":"G-c1264023-55ad-4d46-bc66-d329569f8435","G-d9cf623c-f417-4351-8cdc-58570d828a2e":"G-c1264023-55ad-4d46-bc66-d329569f8435","G-07ee44b9-752d-4911-8238-cb89bef8267e":"G-88d5e32f-e48e-4f49-8e86-7950137c83de","G-cc2e5032-4c3b-4b06-8df7-27158a9dc684":"G-94453e2e-bdf0-446f-b3c4-885cb1042c80","G-1ab952e2-4996-4813-9eef-b41adf1f4521":"G-3d5e9858-acc1-4c8f-8a6f-b4e4eaa425e6","G-9eb35959-85e6-4294-9403-2288e9c9ce76":"G-10315d58-c921-4bf2-ba07-e37fd5530019","G-c110134a-4404-4e9d-9b81-418e4b95b911":"G-73ba180d-100d-4f27-9b3e-6fe4a603e0f2","G-9f1ea041-1580-4506-917f-c40cf7ed4374":"G-cfb31245-0c98-47d9-822b-8bd453b7ed68","G-ddf9d735-5858-4c75-8ccb-abdc985f7422":"G-ce365fef-71c0-440b-b4fd-ad196bb8e1fa","G-2c42c9e0-a938-4c0d-9bdc-5c418eded1bc":"G-2460f027-3e1c-456c-b65e-a241d34006ca","G-3234a926-8cb3-43e4-8702-05cc623f14ef":"G-1f8992eb-87d5-4b95-9144-86dc348c072b","G-f223ddd8-66b3-4460-9792-e4cdd6e4fa3c":"G-d36ce8a4-d5df-494f-bdb3-825672e5a1c9","G-b22357a2-cc63-45ac-b4a8-62095db17b72":"G-081c5914-b518-4ed9-bcaa-99ad3d7c9df6","G-8946b10b-5086-4757-ac5e-59ecffdcdcf9":"G-081c5914-b518-4ed9-bcaa-99ad3d7c9df6","G-ecdc876f-5340-4745-93c9-ef606f9ec9ea":"G-b603e926-a643-4362-9b96-bf9ce7705d82","G-dc51eec4-3fc6-4744-86ee-6a25c3cb04ac":"G-9796d960-cfd8-4f07-a48b-b936b00afccd","G-ae92656f-a206-4567-94fc-f98d33286369":"G-2f450afa-a82e-4d3d-aea2-efc9ad4f6293","G-ae1d0705-1f92-4217-9347-434f6c40a4d1":"G-5f707c33-b933-4dd2-ab5f-e6e2c5343ccc","G-2eda1c76-762b-4029-8777-bb469ac78580":"G-fd256f0e-bfe8-458b-87fe-f331448ca9bd","G-3a4d3ff6-b815-4aee-8c41-5f8da0f66413":"G-0a696d2b-ab83-406d-9ceb-802478e0530b","G-1a81916c-8a08-4a55-a851-fd4f8ebaede7":"G-0a696d2b-ab83-406d-9ceb-802478e0530b","G-33a95e20-bd22-4acf-9356-a0ae810833c4":"G-ee6cf6ee-43eb-483c-8316-01a1810f7ac2","G-6b763a48-9990-441a-9c1c-b0be14a12185":"G-21d19704-5ac1-46a9-893b-ab455acc3b48","G-81b229fe-8364-4e3d-8457-c309b98ad445":"G-c0e67e17-ccf4-4019-9fc7-d751f64c9ef3","G-5bff551e-e070-4a60-8cd5-00c9d9437722":"G-bff9f2ae-0304-456a-bb20-79d2eaa8bc81","G-123c891e-bc6d-4c95-82fd-9e822e3ddd27":"G-2a2d8e6f-b24d-4717-8dcf-f6d4d9eefa01","G-7778896e-5ef3-4e81-a36c-8c6b0730e7f1":"G-a4a2175e-8f98-4962-99dc-7d8acc561039","G-f648195f-f237-4a45-a571-6068e185c2f4":"G-cb13b951-5646-4c5e-8169-3c2f5de9e376","G-24984a44-1b59-4eb3-b1db-3d1f84fac6e6":"G-b55f9c06-b291-46f2-a5ed-75e05e4a3c0b","G-c3f82d0b-0dc1-4159-bf1c-264f3f666d68":"G-faf82b56-63f6-404e-b0dc-2e50df74f6aa","G-d07d2018-c224-4b5c-a1e6-0d6508619034":"G-1fc9397c-7554-4a01-971a-3bba90a1c47b","G-c2657923-673a-4e1b-a372-3d45f1e7fccb":"G-428b6c9e-ae8c-436a-8257-fd5948a444a3","G-85f352df-ec74-4bb1-bc3f-cbfe08c94491":"G-ea54d8a6-ab81-4352-9401-084c435215bd","G-5f73c3d7-48ef-4a5f-9b40-b7d786c5d60e":"G-ea54d8a6-ab81-4352-9401-084c435215bd","G-a5db303c-8dfc-452b-bab4-7abf3763e89d":"G-ea54d8a6-ab81-4352-9401-084c435215bd","G-2012b30e-f395-4758-8903-767ee0df1f3a":"G-1665089f-6f9c-4b0a-9f1f-44a7b58b622d","G-c9c8fadd-5b12-468a-928d-922b796294a4":"G-d6793f63-7eef-41e6-b51b-1678a110748e","G-2e2e87c6-0160-4a9a-89f1-e52f868d8275":"G-2ba57986-a6f0-4c9e-8826-8d8a0631486d","G-4442b1aa-2a9b-4255-987f-449781423f9d":"G-d7e2f5ff-1630-43f8-acfd-c060e5dda4ef","G-926350b7-b22c-4301-93c8-cf71a1955420":"G-d7e2f5ff-1630-43f8-acfd-c060e5dda4ef","G-c5c3f88a-a259-436c-a01c-9637ba684b01":"G-d7e2f5ff-1630-43f8-acfd-c060e5dda4ef","G-0dabbea1-f139-4648-9eb8-15616e7f34b1":"G-d7e2f5ff-1630-43f8-acfd-c060e5dda4ef","G-473a0c4c-b674-4c48-a8e5-71786c5d28c6":"G-109a7165-5c26-454e-8e07-74301453cc54","G-2aa8bf27-1b25-4d2c-8bd0-3430898eea74":"G-947dc295-e8a7-419a-9261-ad4af0fab681","G-ba5b2d0b-e847-41e6-b75e-3d8122a0a37e":"G-56d18051-f33d-430a-aca3-54c43b171d76","G-e62b1e76-7285-4d54-b4cc-a8ba3a0c8899":"G-e62e2408-9885-404f-b3b9-6db2ef0816e7","G-e552f40e-26f4-4c6d-bb7c-d697156be237":"G-fc0ac408-b0ab-4e75-b3cd-7424c64534c0","G-3baf3bdd-409b-4aec-b4a3-f9fc8170957d":"G-fc0ac408-b0ab-4e75-b3cd-7424c64534c0","G-1aeabba6-1407-48bf-8b01-c0deb83153fd":"G-feef9a62-4974-4298-9871-c55f2b73be0f","G-db371106-9f2e-4425-b8fc-6b43ff9b39e6":"G-feef9a62-4974-4298-9871-c55f2b73be0f","G-939b1e08-3279-47a6-961c-5b212b369af1":"G-ecb844c9-e2a9-4857-8d39-eff151b984f1","G-f58f8956-a66b-478e-b210-2b54807ad3ae":"G-1147e4ec-9558-45f5-90d4-9f5f47d5965d","G-de6d1687-e486-48bd-a96c-806384db5daf":"G-36dd91eb-8ba4-4f0e-9159-056642ed462c","G-abddd73f-7087-414f-a463-143e163b305f":"G-36dd91eb-8ba4-4f0e-9159-056642ed462c","G-5307bb33-f55c-47bf-b87a-6b209e183ea8":"G-6cbca498-377b-46e1-bed5-ef670055e307","G-4e469ff8-b43f-4e12-8327-929c9721e40c":"G-c4c4b95c-67e5-4d26-a927-12acdf9c0b23","G-e288619b-5a6b-46d1-9d32-895c80abca07":"G-9b262eed-8974-4e0f-91fc-8d64af1da2db","G-34c01a1e-fcf6-4bb3-a208-448d604e3e2b":"G-3fa8ca29-ad43-44e0-a232-7818bb9e5b33","G-90e71849-6834-47a8-8b3e-8f66d343fe21":"G-823cbfed-2e79-453e-af3b-6aeb9a6efc18","G-f7543496-306f-446c-82c3-b5059b467ae7":"G-1c1b55ff-1c58-485b-9b18-1c74306bf90b","G-052306fc-171b-4a63-9136-b20c61335033":"G-faeb36be-30d2-40ee-88ff-e99e93e019ed","G-ed1fb928-9333-411d-9b1e-b5beaa5ecede":"G-e5705db3-47a7-47eb-90bf-edab5e626d64","G-b0c0f812-e464-4c15-a435-40548193fb91":"G-35690aef-336c-4df1-a2ca-8a178bb10f0a","G-015748bf-a871-499c-b3dd-15cda76695c9":"G-35690aef-336c-4df1-a2ca-8a178bb10f0a","G-c5f24b1e-d20d-464e-8156-75e04cf6fdc7":"G-e554ed5f-b2e2-4545-845c-1de3dcaa7970","G-356cf4f0-19d0-41dc-b9d1-7fecaa3aeec3":"G-f2d2544a-9320-4d18-8996-bc5238812ecb","G-1411585c-84e2-4151-a9ed-6fecff9a0f05":"G-655af7b4-995a-425c-aba1-5e8dc498a479","G-bce65535-2dcc-4f7d-90cd-ee27221c97f3":"G-518f71c7-62e1-4d5a-bd43-39a14cdd3c17","G-d6ca1c06-fd1c-401e-8127-343d5a028175":"G-518f71c7-62e1-4d5a-bd43-39a14cdd3c17","G-cd2eed47-a20b-47d4-ae4b-b4fc61fb5f9b":"G-27542db2-02c5-4097-ad9b-c9066460ec1d","G-70f0a0f1-a1f0-4d23-84eb-b397427a41bd":"G-7e4537ae-57d9-452d-b399-1e9e26f9f89e","G-55b0c0d0-ecc7-4464-b24d-99847c82ac22":"G-1d25d888-5f36-40b9-823c-1c825257c0c2","G-a8b58316-feca-4a9e-a4ce-548ab4834c85":"G-8cc3a6e7-eb35-487d-a378-b2210f37befe","G-0747f213-d29b-499a-9692-50d3ac766586":"G-cf123d39-ce54-4a6b-9c4a-c5225ac4b8c2","G-4b3a2a98-c185-4df0-9e4e-cd58e96f6f7b":"G-56350d16-0fbd-4141-8e46-75022c1c349b","G-030c7974-7956-4bc4-97f7-a5652503e7a7":"G-56350d16-0fbd-4141-8e46-75022c1c349b","G-11285837-f04b-47cd-be82-c031ea3afe14":"G-56350d16-0fbd-4141-8e46-75022c1c349b","G-94889c10-1668-4fcf-8af9-27fe06fc9626":"G-56350d16-0fbd-4141-8e46-75022c1c349b","G-ab49721c-6f2a-4d18-bc08-c31de20bc024":"G-56350d16-0fbd-4141-8e46-75022c1c349b","G-0ebdc366-bb52-4e6e-b3ad-94b8efd875ad":"G-e45bd2da-1629-43a0-824c-d719d8251b95","G-d70b75a7-5c3d-4905-9872-7bf48b58e51c":"G-e45bd2da-1629-43a0-824c-d719d8251b95","G-f8111cb8-88fb-4582-911d-648ce6617661":"G-3b51a802-2763-48ed-bd93-ef5281f2712f","G-b13b581e-e55b-4011-aafa-10af01e8bc13":"G-5dd94815-7a4b-46e8-9206-4ad438fecce9","G-8d16bf5a-f60f-48e5-9990-e1ae14115385":"G-441b20d9-d916-4a7f-89a0-cb51f6a57209","G-edffc9a3-5d06-48ce-bfe3-67fff49fbcd4":"G-f331969a-c12e-44a0-a621-78e241a53001","G-78bd47fe-61f0-42e1-a137-d8bb4e2afa6d":"G-f331969a-c12e-44a0-a621-78e241a53001","G-73886bdd-5879-4838-851e-4371fce8815d":"G-f331969a-c12e-44a0-a621-78e241a53001","G-cad7ec9f-eeae-4507-b618-ccbcc2d01de0":"G-f331969a-c12e-44a0-a621-78e241a53001","G-60202652-13d0-44fb-b4fe-a8dc118786e6":"G-7ece451e-c4d0-41b1-bd8b-8bbee46af107","G-86fd3f4b-e80f-4b0b-96ab-9b0ff1b0f9e8":"G-a33c1c2a-a23a-43c3-a26a-fb1e20c9bbfa","G-66c2a6a7-93e7-4f4e-896d-440cfe22e348":"G-a33c1c2a-a23a-43c3-a26a-fb1e20c9bbfa","G-033c3279-6d74-4378-a0eb-a4bb136bce45":"G-3d1ba2b5-f304-4779-9455-d031af11536e","G-96ac978e-269b-4df1-8a26-3fa5b27ce4ec":"G-3d1ba2b5-f304-4779-9455-d031af11536e","G-e2fb2352-7a00-4f87-859d-770bb4960aeb":"G-bf8804de-367e-42c1-9b4f-f29a6a6f5994","G-d622db7c-e179-4844-8678-06ce48808735":"G-a4ace6ea-878d-484b-bdea-eafa1cb3ad5f","G-f030c82f-3beb-4e8f-86e6-9ba98b259744":"G-d3da61a8-5fe4-4777-86ee-f04440f09c20","G-7987a914-7dfb-4b05-affc-c75c21153f07":"G-ffc66d2e-6f80-4cc9-97dc-6a3b538e9dec","G-37b1eb17-0a4d-4671-b394-7cc25ed3f22e":"G-ffc66d2e-6f80-4cc9-97dc-6a3b538e9dec","G-6bf2de52-27b7-410d-962e-95d29809b012":"G-ffc66d2e-6f80-4cc9-97dc-6a3b538e9dec","G-d3a5bc20-9d40-455c-a5b0-7c010b734e9e":"G-9a7ced77-d075-406c-9715-c4ecbb16152b","G-edf0a009-867d-48d1-8362-760f596ce271":"G-e56d6589-337a-4766-bf75-ab37a6417393","G-662bbabc-0a57-4248-9c63-b4187a5f9392":"G-3dbc9c0d-a4cd-4ea9-b60d-19c424f980d0","G-0c92bef6-43aa-41f3-b033-0fcf13763274":"G-d57f4f96-56bf-49e0-9fe2-fda4d5401709","G-d6de1444-abb3-4665-853e-33cd255dfdd4":"G-a45ea9e7-265a-4378-b086-cbe89bb44a6e","G-33b11df5-9e46-46af-b4d6-e418f693c462":"G-a45ea9e7-265a-4378-b086-cbe89bb44a6e","G-60e13da3-a8b5-4ba8-aa70-f2aad22c2ff8":"G-c1fca7e2-7174-408f-a87e-bcfe132e26e6","G-6a0ee074-46ef-46eb-b84b-963948ed5ed8":"G-c1fca7e2-7174-408f-a87e-bcfe132e26e6","G-03b77215-b86c-4fb0-9111-dda4e8e22174":"G-c1fca7e2-7174-408f-a87e-bcfe132e26e6","G-8c5003da-c691-4df9-9de5-1a5d4d8e9b9b":"G-aab9931a-44ea-4331-b66e-c40b7239a59f","G-4ac370ee-4887-498d-8a88-a5884083f3eb":"G-dbf45eb0-b90b-427b-85c8-23173a44dcb7","G-70795b18-7b91-46de-a39b-559a69afb5a0":"G-b0583233-9fd4-4558-801e-789228cffb80","G-3a15682d-8c14-4a99-828f-bd149cbcbeab":"G-ec378d67-f56c-41a2-a5b6-1dd76a1715c4","G-0d982b6b-e26e-48ce-8b94-6d8c0470dc90":"G-ec378d67-f56c-41a2-a5b6-1dd76a1715c4","G-e1c3f10d-fa78-4f9d-bb15-c898a351c217":"G-897348ef-771e-4196-9bb2-5465595b4b75","G-6905cf65-631e-452d-be42-ccd9552c8042":"G-b607fbfc-d672-49a1-9d3a-724193dd3317","G-3e83a623-c313-44b6-a4b0-cd90337a89d0":"G-c941a357-3bdc-4b12-a67f-b855888a29fd","G-5ffa55bb-0544-4339-9485-f0cb77957acb":"G-395afea9-d2a1-4e83-b554-ac69b6b2d8c6","G-736d21a5-c004-4f07-a0ef-d3a9307fed03":"G-395afea9-d2a1-4e83-b554-ac69b6b2d8c6","G-a21c91e4-8721-43b7-aeee-78351ebe57b7":"G-420778ba-72e9-40d7-b9eb-3bd43b477dcf","G-1dbd4d42-4881-42f2-b1df-0aebe5eab167":"G-a1ac4395-1d93-4648-a198-0518c826380f","G-b388b6ee-96d5-4d2d-94ee-36892c3ce512":"G-8ebdf881-8fe2-428c-91e5-b76fdcfaa723","G-22cd34ab-e45d-490d-a69a-133da07e8a53":"G-39e20006-e556-4aa0-8fd5-1e43e73f4ac7","G-2f12072b-c6bf-42bc-8874-82aceac8a90f":"G-39e20006-e556-4aa0-8fd5-1e43e73f4ac7","G-4cdb57b3-e127-41ce-88d8-8ea2d0aefe6c":"G-7903262a-f711-489a-9974-1e04a11b0ed0","G-0dbbc5c9-c73a-41ea-b91a-98f5538c7a97":"G-1423598e-25fc-4830-ace9-487b34c74422","G-4e252267-ed36-4c37-84d1-43b87f940a26":"G-2f20c17b-4e8f-49a8-82a0-ffa00e1b168a","G-fb47cc81-80c9-4df0-8c72-0fbd309959dd":"G-2f20c17b-4e8f-49a8-82a0-ffa00e1b168a","G-41adf603-cfde-4924-a2e8-04f4f072d4e5":"G-2f20c17b-4e8f-49a8-82a0-ffa00e1b168a","G-9d15916d-4d43-42d6-b0bc-4329c59d164b":"G-f1d8429e-1487-47da-82c2-4a05ed0c6368","G-c8569376-c5c2-41d3-81ce-9c813dfead5c":"G-f1d8429e-1487-47da-82c2-4a05ed0c6368","G-ad80ad87-8e34-4969-888e-ae262dbc14e4":"G-f1d8429e-1487-47da-82c2-4a05ed0c6368","G-1cb68cdb-be83-42f0-bcff-74abc835c1f6":"G-ee21788e-f476-47ec-91c9-934375f1a1c1","G-606515f0-15c1-4426-ae09-02ea4bf0b94e":"G-ee21788e-f476-47ec-91c9-934375f1a1c1","G-f8efa440-262e-46ea-a385-3d75a84a99df":"G-ee21788e-f476-47ec-91c9-934375f1a1c1","G-2e8832f2-7516-408b-b01d-468928e3c2f1":"G-ee21788e-f476-47ec-91c9-934375f1a1c1","G-73f13413-e9da-495e-8eda-8033b0eae08d":"G-07c157a4-977c-488a-8669-6e4f6642b8d7","G-056d5a0a-b7fe-4b6d-964e-2360e79c2502":"G-07c157a4-977c-488a-8669-6e4f6642b8d7","G-684fc0f8-5add-4756-a0c3-c82f1bcd5ec6":"G-641c7c41-e95f-498b-b8ed-42131ffb5f1d","G-667c6f6c-491a-4c9c-8d3c-6750b20f28fd":"G-3f8cdca4-dd26-40d0-80d2-ace19717622e","G-b9cdc236-fe9e-473b-bef7-c3a548bac7cc":"G-3f8cdca4-dd26-40d0-80d2-ace19717622e","G-15447ed8-1c7d-4c3d-baa6-ff209b8bcf23":"G-af139984-2e2d-40f3-975a-384f1fefaf6c","G-c5c4a35c-2869-4f69-963b-da526c518d2b":"G-af139984-2e2d-40f3-975a-384f1fefaf6c","G-bd7bca9f-6cf2-49fc-b07c-78ad954778e6":"G-42964960-facf-472f-8f7a-333f0b287d06","G-30b19aed-f4a0-4ef7-97f9-fbe4e24c6652":"G-153f4e46-7384-463b-aeea-3b59458c7d54","G-09006543-f620-49bf-a5b5-d97b8aee76f8":"G-153f4e46-7384-463b-aeea-3b59458c7d54","G-50619ea1-e655-4665-8b9e-cb744bf7bebd":"G-153f4e46-7384-463b-aeea-3b59458c7d54","G-d0493455-35e2-4519-8474-a268fecf1882":"G-153f4e46-7384-463b-aeea-3b59458c7d54","G-a0963a75-c7ce-433a-9b19-95ce77850440":"G-6fddfd4a-b3f0-4fc2-b410-df4f9cb38ed0","G-e48a3429-1d60-4f9f-b1f5-a50a6d352e72":"G-3b424c52-aecc-4eb4-a3b5-961c555af0b7","G-3179d28c-9aab-4c94-b31f-f9a1587733e0":"G-21c33711-ff69-4993-a7b8-bcbce64a4908","G-b85684ba-b95c-48df-a489-1f9ba1ff3446":"G-2ee90006-d6aa-4086-8b1e-ea87e9501a34","G-43d66054-c949-486e-9bee-c885d06aa3dd":"G-e7434943-ebd3-4657-b858-78aebaf654ff","G-ac6668e9-2ef7-44f5-a009-9bfc4aa30878":"G-c9046779-63f0-42c6-8c4c-c1320431bf52","G-265b934f-746f-4e7c-a24c-3829ce706598":"G-73dce8a6-652e-488a-8953-c6368f5bec8e","G-4772914d-f1a5-4485-92a9-6990a2686371":"G-59f8a491-3e69-4cf9-8a15-49992a18a853","G-c8cadfeb-259c-4434-ae08-8a272027f0e9":"G-308493de-12e4-4e46-bbe2-0d73e8dfaa94","G-26f23ae0-f842-4a94-80ef-cc047e08e579":"G-ca2196e0-0b0f-4039-9248-944864e25c00","G-6bd9e3a4-7057-45c3-8445-aac0503c912b":"G-df65f5f6-57c0-446f-bc22-ee22f945906c","G-168589c9-a5b2-4f67-b917-b0c1e94f746e":"G-8aadf6cd-084e-4b87-b58d-59ce46886b84","G-410e8895-b323-46b1-9581-4fe5a357655a":"G-2792fe18-c37e-4c37-ada3-8752fb69d828","G-75d0321e-b64a-453e-afc9-71c99ca2b294":"G-d20e58a0-b72d-4d47-aa20-a8627f890b1a","G-f7d972e6-67b5-4508-bb25-c52c73c5cfe8":"G-0cfc7225-23fe-4c8d-a0ee-d9f0734a3b0a","G-df3be99f-f42b-405c-bf32-533c049a209c":"G-1b8373e4-56db-478a-a5b5-830f6cc5428f","G-2230c6b1-7cc7-4488-89e6-3a55e2e3889e":"G-4eb739aa-8ac6-4334-999a-7a5e217bc2f4","G-6c99700f-a2c7-487b-b283-94628f22963a":"G-65ade18d-369c-4c82-9fa6-612fa7dbe86b","G-948ddeda-95b3-4d93-a0a3-120e10605ba7":"G-11b67e67-0ccf-4cc8-9af9-74e1c22d4f06","G-13260f05-02ca-4151-a81a-1cdbf4bda9b7":"G-82073ea2-0239-4ab2-bfda-832239315e23","G-168875a7-a265-4fb9-ac00-556ca85dbbec":"G-c9eeabac-a9dc-4053-a625-6d249ffcfe41","G-09cd8519-6f6e-4890-a4f4-8e5cfcc886d4":"G-0004d002-91e9-4652-a395-2fab98f05f2d","G-17b98396-fe1b-440a-8911-61c28019cb5d":"G-3c0427cf-6b70-4da4-83dd-e043feabef87","G-fa0a32c3-5496-4055-b8b5-56c2d4b0ea37":"G-bc5046b4-cef4-4cbe-81d4-49a9c839f1c1","G-7dec9aef-895e-4a08-a462-990bbaaaa93e":"G-81d6ab0b-de63-4063-a46b-6f8bec0cd224","G-0b89fe79-4812-43f5-85c8-9d5acb6867c0":"G-330a36be-a0bb-448f-80e7-60592ccc1ae6","G-fd984b1c-21c3-49aa-b8a8-45aad94581aa":"G-19ce2432-54c1-42d3-ab96-c76b9ed47016","G-a5515960-6693-4d29-a7a2-5546242eae27":"G-215237ea-fdef-4df3-9949-6e3a94aaf48d","G-44fca2b7-190c-406e-8c2d-3e3f0458f85e":"G-a5245a63-911b-48eb-9778-97230d47fbc3","G-0edd0906-61d6-41b4-88cd-ca174a3ae86c":"G-a5245a63-911b-48eb-9778-97230d47fbc3","G-ba626344-ccc3-4f50-8d55-11d703565252":"G-38c08296-9f89-4136-82d6-365f037a28d0","G-3e26698a-0769-4903-a6c2-c7341a89a2f7":"G-2a8057c9-c5e9-4533-ab34-7d396c1294fb","G-5b6d4039-c209-4249-a65e-31ee083c9611":"G-7ff8ddcf-9890-4ac5-b073-19492c331c05","G-4e0ac6a7-5f50-43b0-8352-27b38dbe5777":"G-3f01e6ad-5ac7-4ead-984c-87e64d0b3cc8","G-a6482906-31cd-4c54-b9f4-d337c8c27b2b":"G-3f01e6ad-5ac7-4ead-984c-87e64d0b3cc8","G-dfe7af05-28de-43b1-ac5d-5a284c0036be":"G-3f01e6ad-5ac7-4ead-984c-87e64d0b3cc8","G-5d8b7725-5eb7-436d-9db8-4407a3e26d74":"G-0afa603e-6eab-440e-94cf-a09037cd8f11","G-3b254844-30e4-4bb6-8a09-bb9bf0aa98e3":"G-0afa603e-6eab-440e-94cf-a09037cd8f11","G-3ffb728a-07a2-4858-a561-d8ef91034db6":"G-0afa603e-6eab-440e-94cf-a09037cd8f11","G-4fb14616-30e3-47f6-9a48-573ce0e52c21":"G-0afa603e-6eab-440e-94cf-a09037cd8f11","G-55563ec7-cbd7-448a-8782-00e0a883dfbf":"G-0afa603e-6eab-440e-94cf-a09037cd8f11","G-137c0555-9e85-4dcd-a855-590eed101432":"G-25e8a8dd-c0be-4f6d-97a6-16add184dd92","G-ccd6418f-6903-499a-88a2-8c21da0b9183":"G-25e8a8dd-c0be-4f6d-97a6-16add184dd92","G-3c830036-59c9-4615-9c4e-9ab88488b2c1":"G-25e8a8dd-c0be-4f6d-97a6-16add184dd92","G-5b7f3e43-d8e3-4a02-b6f8-8c55ae71be68":"G-25e8a8dd-c0be-4f6d-97a6-16add184dd92","G-10c551d9-f528-4825-9fcf-46f59ce4edb4":"G-71277a6a-e56d-4813-bbc3-c411e53cb817","G-7b0a0249-7f62-4eca-a5a6-11907905508f":"G-71277a6a-e56d-4813-bbc3-c411e53cb817","G-409a716a-2a82-4782-9d0a-97ea9697c552":"G-71277a6a-e56d-4813-bbc3-c411e53cb817","G-71e43a0e-6054-4564-ad1b-b4294f4d3c69":"G-de381caa-422c-4d22-b1f1-62a599c54826","G-40e39d06-b65f-42b0-a319-60fd67eae9bc":"G-de381caa-422c-4d22-b1f1-62a599c54826","G-452787f9-bc3e-4223-bb7c-e4d41c6d12ce":"G-de381caa-422c-4d22-b1f1-62a599c54826"};
+var keys=["sefFav","sefRecFav","sefRecent",(typeof STORAGE!=="undefined"?STORAGE:"chef_assistant_complete_v1")+"_menus",(typeof STORAGE!=="undefined"?STORAGE:"chef_assistant_complete_v1")+"_weekMenus",(typeof STORAGE!=="undefined"?STORAGE:"chef_assistant_complete_v1")+"_notes","sefRecNotes","sefShop"];
+keys.forEach(function(k){var s=localStorage.getItem(k);if(!s||s.indexOf('"G-')<0)return;var c=s;
+ Object.keys(M).forEach(function(a){if(c.indexOf(a)>=0)c=c.split(a).join(M[a])});
+ if(c!==s){try{var o=JSON.parse(c);if(Array.isArray(o)){var seen={};o=o.filter(function(x){if(typeof x!=="string")return true;if(seen[x])return false;seen[x]=1;return true});c=JSON.stringify(o)}}catch(e){}
+ localStorage.setItem(k,c)}});
+}catch(e){}})()</script>
+<script id="shareLink">(function(){
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function url(id){return location.origin+location.pathname+"#tarif="+encodeURIComponent(id)}
+function addBtn(id){var d=document.getElementById("recipeDetail");if(!d||d.querySelector(".shLinkBtn"))return;
+ var r;try{r=recipes.find(function(x){return x.id===id})}catch(e){}if(!r)return;
+ var b=document.createElement("button");b.type="button";b.className="btn light shLinkBtn";b.style.margin="8px 0";b.textContent="🔗 Tarifi paylaş";
+ b.onclick=function(){var u=url(id),t=r.name+" — Şef Asistanı";
+  if(navigator.share){navigator.share({title:t,text:t,url:u}).catch(function(){})}
+  else{try{navigator.clipboard.writeText(u);b.textContent="Link kopyalandı ✓"}catch(e){window.prompt("Linki kopyala:",u)}}};
+ var h=d.querySelector("h3");if(h&&h.parentNode)h.parentNode.insertBefore(b,h.nextSibling);else d.insertBefore(b,d.firstChild)}
+var prev=window.showRecipe;
+if(typeof prev==="function"){window.showRecipe=function(id){var o=prev.apply(this,arguments);try{addBtn(id)}catch(e){}return o}}
+function openFromHash(){var m=/[#&]tarif=([^&]+)/.exec(location.hash||"")||/[#&]tarif=([^&]+)/.exec(window.__h0||"");window.__h0="";if(!m)return;var id;try{id=decodeURIComponent(m[1])}catch(e){return}
+ var n=0,iv=setInterval(function(){n++;var r=null;try{r=recipes.find(function(x){return x.id===id})}catch(e){}
+  if(r){clearInterval(iv);try{go("library")}catch(e){}try{showRecipe(id);var d=document.getElementById("recipeDetail");if(d&&d.scrollIntoView)d.scrollIntoView({block:"start"})}catch(e){}}
+  else if(n>40)clearInterval(iv)},500)}
+window.addEventListener("hashchange",openFromHash);window.addEventListener("load",openFromHash);
+})()</script>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&display=swap">
+<style id="defterCss">
+html.defter:not(.nuDark){--navy:#2b2218;--navy2:#3d3126;--gold:#a8402a;--bg:#f4eddd;--paper:#fffcf4;--ink:#2b2218;--muted:#7a6c58;--line:#dccfb4;--green:#5f6b3a;--red:#a8402a;--amber:#a77b2a;--r:6px;
+ --serif:Fraunces,"Iowan Old Style",Georgia,"Times New Roman",serif}
+html.defter:not(.nuDark) body{background:#f4eddd;background-image:linear-gradient(rgba(120,95,50,.045) 1px,transparent 1px);background-size:100% 30px;color:#2b2218}
+html.defter:not(.nuDark) h1,html.defter:not(.nuDark) h2,html.defter:not(.nuDark) h3,html.defter:not(.nuDark) .nuTitle,html.defter:not(.nuDark) #recipeDetail>h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;color:#2b2218}
+html.defter:not(.nuDark) h4{font-family:var(--serif);font-weight:600;color:#a8402a;font-size:16px;border-bottom:1px solid #dccfb4;padding-bottom:4px;margin:18px 0 8px}
+html.defter:not(.nuDark) .nuTitle{font-size:38px;font-style:italic;font-weight:500;margin-bottom:0}
+html.defter:not(.nuDark) .nuHello{color:#7a6c58}
+html.defter:not(.nuDark) .nuAsk2{background:transparent;border-radius:0;border-bottom:2px solid #2b2218;padding:0}
+html.defter:not(.nuDark) .nuAsk2 input{font-family:var(--serif);font-size:19px}
+html.defter:not(.nuDark) .nuAsk2 button{background:#2b2218;border-radius:4px;color:#f4eddd;display:grid;place-items:center}
+html.defter:not(.nuDark) .nuHint{color:#8a7b66}
+/* ana ekran büyük düğmeler: defter sayfası kutuları */
+html.defter:not(.nuDark) .nuBig{gap:10px}
+html.defter:not(.nuDark) .nuBig button{border-radius:6px;background:#fffcf4;border:1px solid #dccfb4;box-shadow:3px 3px 0 #e6dac1;color:#2b2218;font-family:var(--serif);font-weight:600;font-size:17px;min-height:104px}
+html.defter:not(.nuDark) .nuBig button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #e6dac1}
+html.defter:not(.nuDark) .nuBig button i,html.defter:not(.nuDark) .nuFT button i{font-style:normal;display:grid;place-items:center;color:#a8402a;font-size:0;line-height:0}
+html.defter:not(.nuDark) .nuBig button i svg{width:34px;height:34px}
+html.defter:not(.nuDark) .nuFT button i svg{width:26px;height:26px}
+html.defter:not(.nuDark) .nuFT button,html.defter:not(.nuDark) .nuMas,html.defter:not(.nuDark) .nuG,html.defter:not(.nuDark) #nuToday,html.defter:not(.nuDark) .nuAll2,html.defter:not(.nuDark) .nuMore>summary{border-radius:6px;background:#fffcf4;border:1px solid #dccfb4;box-shadow:none}
+html.defter:not(.nuDark) .nuMore>summary{color:#a8402a;font-family:var(--serif)}
+html.defter:not(.nuDark) .nuMas .nm{color:#a8402a;font-family:var(--serif);font-style:italic;font-size:14px}
+html.defter:not(.nuDark) .nuMas .bb{color:#2b2218}
+html.defter:not(.nuDark) .nuMas .st{color:#7a6c58!important}
+html.defter:not(.nuDark) .nuMas .av{width:46px;height:46px;border:1px solid #dccfb4;border-radius:50%;display:grid;place-items:center;font-size:26px;background:#f4eddd}
+html.defter:not(.nuDark) .nuCap,html.defter:not(.nuDark) .nuH{color:#a8402a;font-family:var(--serif);font-style:italic;text-transform:none;letter-spacing:0;font-size:17px;font-weight:600;border-bottom:1px solid #dccfb4;padding-bottom:4px;margin:26px 2px 0}
+html.defter:not(.nuDark) .nuG{margin-top:0;border-top:0;border-radius:0 0 6px 6px}
+html.defter:not(.nuDark) .nuR{background:#fffcf4;border-bottom:1px dashed #dccfb4;color:#2b2218}
+html.defter:not(.nuDark) .nuR b{font-family:var(--serif);font-weight:600}
+html.defter:not(.nuDark) .nuR span{color:#8a7b66}
+html.defter:not(.nuDark) .nuR:after{color:#b9a98a}
+html.defter:not(.nuDark) .nuR i{background:transparent!important;border:1px solid #2b2218;border-radius:50%;width:38px;height:38px;color:#2b2218;font-family:var(--serif);font-weight:600;font-size:17px;font-style:italic}
+/* üst bar */
+html.defter:not(.nuDark) header{background:#f4eddd!important;color:#2b2218!important;border-radius:0!important;box-shadow:none!important;border-bottom:3px double #2b2218}
+html.defter:not(.nuDark) header h1{font-family:var(--serif);letter-spacing:.06em;font-size:15px;color:#2b2218}
+html.defter:not(.nuDark) header .founder,html.defter:not(.nuDark) header .subhead{color:#7a6c58!important}
+html.defter:not(.nuDark) header .logo{background:transparent!important;border:1px solid #2b2218!important;color:#2b2218;border-radius:50%!important}
+html.defter:not(.nuDark) header button{background:transparent!important;border:1px solid #2b2218!important;color:#2b2218!important;border-radius:4px!important;box-shadow:none!important}
+/* alt çubuk */
+@media(max-width:850px){html.defter:not(.nuDark) #bar{background:rgba(244,237,221,.97)!important;border-top:3px double #2b2218!important}
+html.defter:not(.nuDark) #bar button{color:#7a6c58;font-family:var(--serif)}html.defter:not(.nuDark) #bar button.on{color:#a8402a}}
+/* kartlar, düğmeler, alanlar */
+html.defter:not(.nuDark) .card,html.defter:not(.nuDark) .hero,html.defter:not(.nuDark) #recipeDetail{background:#fffcf4;border:1px solid #dccfb4;border-radius:6px;box-shadow:none}
+html.defter:not(.nuDark) .hero{border-left:4px solid #a8402a}
+html.defter:not(.nuDark) .btn{background:#2b2218;color:#f4eddd;border-radius:4px;font-weight:600;min-height:44px;letter-spacing:.01em}
+html.defter:not(.nuDark) .btn.gold{background:#a8402a;color:#fffcf4}
+html.defter:not(.nuDark) .btn.light{background:#efe6d2;color:#2b2218;border:1px solid #dccfb4}
+html.defter:not(.nuDark) .btn.red{background:#7d2b1c}
+html.defter:not(.nuDark) input,html.defter:not(.nuDark) select,html.defter:not(.nuDark) textarea{background:#fffcf4;border:1px solid #cdbf9f;border-radius:4px;color:#2b2218}
+html.defter:not(.nuDark) input:focus,html.defter:not(.nuDark) select:focus,html.defter:not(.nuDark) textarea:focus{outline:2px solid #e2b9a8;border-color:#a8402a}
+html.defter:not(.nuDark) label{color:#5c4f3d;font-family:var(--serif);font-weight:600}
+html.defter:not(.nuDark) .pill,html.defter:not(.nuDark) .chip{background:transparent;border:1px solid #b9a98a;color:#5c4f3d;border-radius:3px;font-weight:600}
+html.defter:not(.nuDark) .recipe .chip.id{display:none}
+html.defter:not(.nuDark) .note{background:#f7efdc;border-left:3px solid #a8402a;border-radius:0}
+html.defter:not(.nuDark) .ffchips button{border-radius:3px;background:#fffcf4;border:1px solid #cdbf9f;color:#2b2218;font-family:var(--serif)}
+html.defter:not(.nuDark) .ffchips button.on{background:#2b2218;color:#f4eddd;border-color:#2b2218}
+html.defter:not(.nuDark) .recipe{background:#fffcf4;border:1px solid #dccfb4;border-radius:6px;box-shadow:none;transform:none}
+html.defter:not(.nuDark) .recipe:hover{border-color:#a8402a;transform:none}
+html.defter:not(.nuDark) .recipe b{font-family:var(--serif);font-weight:600;font-size:17px}
+html.defter:not(.nuDark) .recipe .ri{width:44px;height:44px;border:1px solid #2b2218;border-radius:50%;background:transparent!important;display:grid;place-items:center;font-size:0;flex:none}
+html.defter:not(.nuDark) .recipe .ri:after{content:attr(data-m);font-family:var(--serif);font-style:italic;font-weight:600;font-size:19px;color:#a8402a}
+html.defter:not(.nuDark) table{border-collapse:collapse}
+html.defter:not(.nuDark) th{font-family:var(--serif);color:#a8402a;border-bottom:2px solid #2b2218;text-align:left}
+html.defter:not(.nuDark) td{border-bottom:1px dotted #cdbf9f}
+html.defter:not(.nuDark) .metric{border-bottom:1px dotted #cdbf9f}
+html.defter:not(.nuDark) .toast,html.defter:not(.nuDark) #toast{background:#2b2218;color:#f4eddd;border-radius:4px}
+html.defter:not(.nuDark) .nuAsk2 input{border:0!important;background:transparent!important;outline:none!important;box-shadow:none!important}
+html.defter:not(.nuDark) #nuMic svg,html.defter:not(.nuDark) #nuFab svg{width:24px;height:24px}
+html.defter:not(.nuDark) #nuFab{background:#a8402a;color:#fffcf4;border-radius:50%;box-shadow:3px 3px 0 #2b2218}
+html.defter:not(.nuDark) header svg{stroke:#2b2218!important}
+html.defter:not(.nuDark) #pBtn{color:#2b2218!important}
+html.defter:not(.nuDark) .sbr button{background:#fffcf4!important;color:#2b2218!important;border:1px solid #cdbf9f!important;border-radius:3px!important;font-family:var(--serif)}
+html.defter:not(.nuDark) .sbr button.on{background:#2b2218!important;color:#f4eddd!important;border-color:#2b2218!important}
+html.defter:not(.nuDark) .sbn button{background:#2b2218!important;color:#f4eddd!important;border-radius:4px!important}
+html.defter:not(.nuDark) .sbn{background:#f7efdc!important;color:#5c4f3d!important;border:1px solid #dccfb4!important;border-left:3px solid #a8402a!important;border-radius:0!important}
+html.defter:not(.nuDark) #ckPg{background:#a8402a!important;color:#fffcf4!important;border-radius:4px!important;font-family:var(--serif);font-size:19px}
+html.defter:not(.nuDark) #ckPo,html.defter:not(.nuDark) #ckPl,html.defter:not(.nuDark) #recipeDetail a[href*="google"]{background:#efe6d2!important;color:#2b2218!important;border:1px solid #dccfb4!important;border-radius:4px!important}
+html.defter:not(.nuDark) #ckTog{color:#a8402a!important;border-color:#a8402a!important;background:transparent!important}
+html.defter:not(.nuDark) th{background:transparent!important}
+html.defter:not(.nuDark) header #nuBack,html.defter:not(.nuDark) header #menuBtn,html.defter:not(.nuDark) header #kBtn,html.defter:not(.nuDark) header #sBtn,html.defter:not(.nuDark) header #pBtn{color:#2b2218!important;background:transparent!important;border:1px solid #2b2218!important;border-radius:4px!important}
+html.defter:not(.nuDark) header #pBtn svg,html.defter:not(.nuDark) header #pBtn svg *{stroke:#2b2218!important;color:#2b2218!important}
+html.defter:not(.nuDark) #recipeDetail .rcb{background:#2b2218;color:#f4eddd;border-radius:4px}
+html.defter:not(.nuDark) .recipe .go,html.defter:not(.nuDark) .fv{color:#a8402a}
+html.defter:not(.nuDark) #library input#recipeSearch{border-radius:4px}
+</style>
+<style id="canliCss">
+html.canli:not(.nuDark){--navy:#3f5a1f;--navy2:#5b7a2e;--gold:#e4711c;--bg:#fff6e5;--paper:#fffdf8;--ink:#2f2a1e;--muted:#7b6f56;--line:#ecdcb8;--green:#5b7a2e;--red:#c4521a;--amber:#d98a1a;--r:18px;--sans:Nunito,"Segoe UI",system-ui,sans-serif}
+html.canli:not(.nuDark) body{background:#fff6e5;color:#2f2a1e;font-family:var(--sans);font-size:17px}
+html.canli:not(.nuDark) button,html.canli:not(.nuDark) input,html.canli:not(.nuDark) select,html.canli:not(.nuDark) textarea{font-family:var(--sans)}
+html.canli:not(.nuDark) h1,html.canli:not(.nuDark) h2,html.canli:not(.nuDark) h3,html.canli:not(.nuDark) .nuTitle,html.canli:not(.nuDark) #recipeDetail>h3{font-family:var(--sans);font-weight:800;color:#2f2a1e;letter-spacing:-.01em}
+html.canli:not(.nuDark) h4{font-family:var(--sans);font-weight:800;color:#3f5a1f;font-size:17px;margin:18px 0 8px;padding-left:10px;border-left:5px solid #e4711c}
+html.canli:not(.nuDark) .nuTitle{font-size:36px;color:#3f5a1f}
+html.canli:not(.nuDark) .nuHello{color:#7b6f56;font-size:17px}
+html.canli:not(.nuDark) .nuAsk2{background:#fffdf8;border:2px solid #ecdcb8;border-radius:18px;padding:4px 4px 4px 16px}
+html.canli:not(.nuDark) .nuAsk2 input{font-size:18px;border:0!important;background:transparent!important;outline:none!important;box-shadow:none!important}
+html.canli:not(.nuDark) .nuAsk2 button{background:#e4711c;color:#fff;border-radius:14px;display:grid;place-items:center}
+html.canli:not(.nuDark) #nuMic svg,html.canli:not(.nuDark) #nuFab svg{width:24px;height:24px}
+html.canli:not(.nuDark) .nuHint{color:#8c7f63}
+html.canli:not(.nuDark) .nuBig{gap:12px}
+html.canli:not(.nuDark) .nuBig button{border-radius:22px;background:#fffdf8;border:2px solid #f1e3c1;box-shadow:0 4px 0 #ecdcb8;color:#2f2a1e;font-weight:800;font-size:17px;min-height:122px;gap:10px}
+html.canli:not(.nuDark) .nuBig button:active{transform:translateY(3px);box-shadow:0 1px 0 #ecdcb8}
+html.canli:not(.nuDark) .nuBig button i,html.canli:not(.nuDark) .nuFT button i{font-style:normal;display:grid;place-items:center;font-size:0;line-height:0;width:56px;height:56px;border-radius:50%}
+html.canli:not(.nuDark) .nuFT button i{width:44px;height:44px}
+html.canli:not(.nuDark) .nuBig button i svg{width:30px;height:30px}
+html.canli:not(.nuDark) .nuFT button i svg{width:24px;height:24px}
+html.canli:not(.nuDark) .nuBig button:nth-child(1) i{background:#fde4cc;color:#d9600e}
+html.canli:not(.nuDark) .nuBig button:nth-child(2) i{background:#e3edcf;color:#4a6a1f}
+html.canli:not(.nuDark) .nuBig button:nth-child(3) i{background:#ffe9a8;color:#a8710a}
+html.canli:not(.nuDark) .nuBig button:nth-child(4) i{background:#f9d6cf;color:#b8452c}
+html.canli:not(.nuDark) .nuBig button:nth-child(5) i{background:#d9ecdf;color:#2f7a4f}
+html.canli:not(.nuDark) .nuBig button:nth-child(6) i{background:#ecdff5;color:#7b4aa0}
+html.canli:not(.nuDark) .nuFT button i{background:#f6e9c9;color:#8a5a12}
+html.canli:not(.nuDark) .nuFT button,html.canli:not(.nuDark) .nuMas,html.canli:not(.nuDark) .nuG,html.canli:not(.nuDark) #nuToday,html.canli:not(.nuDark) .nuAll2,html.canli:not(.nuDark) .nuMore>summary{border-radius:18px;background:#fffdf8;border:2px solid #f1e3c1;box-shadow:none}
+html.canli:not(.nuDark) .nuFT button{font-weight:800;color:#2f2a1e}
+html.canli:not(.nuDark) .nuMore>summary{color:#e4711c;font-weight:800}
+html.canli:not(.nuDark) .nuMas{background:#fff1d0;border-color:#f0d9a0}
+html.canli:not(.nuDark) .nuMas .nm{color:#a8710a;font-weight:800}
+html.canli:not(.nuDark) .nuMas .bb{color:#2f2a1e}
+html.canli:not(.nuDark) .nuMas .st{color:#7b6f56!important}
+html.canli:not(.nuDark) .nuMas .av{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:#fffdf8;border:2px solid #f0d9a0}
+html.canli:not(.nuDark) .nuCap,html.canli:not(.nuDark) .nuH{color:#3f5a1f;text-transform:none;letter-spacing:0;font-size:18px;font-weight:800;margin:26px 4px 8px}
+html.canli:not(.nuDark) .nuG{overflow:hidden}
+html.canli:not(.nuDark) .nuR{background:#fffdf8;border-bottom:1px solid #f1e3c1;color:#2f2a1e}
+html.canli:not(.nuDark) .nuR b{font-weight:800}
+html.canli:not(.nuDark) .nuR span{color:#8c7f63}
+html.canli:not(.nuDark) .nuR:after{color:#e4711c}
+html.canli:not(.nuDark) .nuR i{background:#e3edcf!important;color:#3f5a1f;border-radius:50%;width:40px;height:40px;font-weight:800;font-size:18px}
+html.canli:not(.nuDark) header{background:#3f5a1f!important;color:#fff6e5!important;border-radius:0 0 22px 22px!important;box-shadow:0 4px 0 #e4711c!important}
+html.canli:not(.nuDark) header h1{color:#fff6e5;font-weight:800;letter-spacing:.04em;font-size:15px}
+html.canli:not(.nuDark) header .founder,html.canli:not(.nuDark) header .subhead{color:#d9e5bf!important}
+html.canli:not(.nuDark) header .logo{background:#5b7a2e!important;border:2px solid #e4711c!important;color:#fff6e5;border-radius:50%!important}
+html.canli:not(.nuDark) header #nuBack,html.canli:not(.nuDark) header #menuBtn,html.canli:not(.nuDark) header #kBtn,html.canli:not(.nuDark) header #sBtn,html.canli:not(.nuDark) header #pBtn{color:#fff6e5!important;background:#5b7a2e!important;border:0!important;border-radius:12px!important}
+html.canli:not(.nuDark) header svg,html.canli:not(.nuDark) header svg *{stroke:#fff6e5!important}
+@media(max-width:850px){html.canli:not(.nuDark) #bar{background:rgba(255,253,248,.98)!important;border-top:2px solid #ecdcb8!important}
+html.canli:not(.nuDark) #bar button{color:#8c7f63;font-weight:700}html.canli:not(.nuDark) #bar button.on{color:#e4711c}}
+html.canli:not(.nuDark) .card,html.canli:not(.nuDark) .hero,html.canli:not(.nuDark) #recipeDetail{background:#fffdf8;border:2px solid #f1e3c1;border-radius:20px;box-shadow:none}
+html.canli:not(.nuDark) .hero{border-left:8px solid #e4711c}
+html.canli:not(.nuDark) .btn{background:#3f5a1f;color:#fff;border-radius:14px;font-weight:800;min-height:48px}
+html.canli:not(.nuDark) .btn.gold{background:#e4711c;color:#fff}
+html.canli:not(.nuDark) .btn.light{background:#f6e9c9;color:#4a3d1c;border:0}
+html.canli:not(.nuDark) .btn.red{background:#b8452c}
+html.canli:not(.nuDark) input,html.canli:not(.nuDark) select,html.canli:not(.nuDark) textarea{background:#fffdf8;border:2px solid #ecdcb8;border-radius:14px;color:#2f2a1e}
+html.canli:not(.nuDark) input:focus,html.canli:not(.nuDark) select:focus,html.canli:not(.nuDark) textarea:focus{outline:3px solid #f7c99d;border-color:#e4711c}
+html.canli:not(.nuDark) label{color:#4a3d1c;font-weight:800}
+html.canli:not(.nuDark) .pill,html.canli:not(.nuDark) .chip{background:#e3edcf;border:0;color:#3f5a1f;border-radius:20px;font-weight:800}
+html.canli:not(.nuDark) .recipe .chip.id{display:none}
+html.canli:not(.nuDark) .note{background:#fff1d0;border-left:6px solid #e4711c;border-radius:12px}
+html.canli:not(.nuDark) .recipe{background:#fffdf8;border:2px solid #f1e3c1;border-radius:20px;box-shadow:0 3px 0 #ecdcb8;transform:none}
+html.canli:not(.nuDark) .recipe:hover{border-color:#e4711c;transform:none}
+html.canli:not(.nuDark) .recipe b{font-weight:800;font-size:17px}
+html.canli:not(.nuDark) .recipe .ri{width:48px;height:48px;border-radius:50%;background:#e3edcf!important;display:grid;place-items:center;font-size:0;flex:none}
+html.canli:not(.nuDark) .recipe:nth-child(3n+2) .ri{background:#fde4cc!important}
+html.canli:not(.nuDark) .recipe:nth-child(3n) .ri{background:#ffe9a8!important}
+html.canli:not(.nuDark) .recipe .ri:after{content:attr(data-m);font-weight:800;font-size:20px;color:#3f5a1f}
+html.canli:not(.nuDark) .recipe .go,html.canli:not(.nuDark) .fv{color:#e4711c}
+html.canli:not(.nuDark) .sbr button,html.canli:not(.nuDark) .ffchips button{background:#fffdf8!important;color:#4a3d1c!important;border:2px solid #ecdcb8!important;border-radius:22px!important;font-weight:800}
+html.canli:not(.nuDark) .sbr button.on,html.canli:not(.nuDark) .ffchips button.on{background:#3f5a1f!important;color:#fff!important;border-color:#3f5a1f!important}
+html.canli:not(.nuDark) .sbn{background:#fff1d0!important;color:#4a3d1c!important;border:0!important;border-left:6px solid #e4711c!important;border-radius:12px!important}
+html.canli:not(.nuDark) .sbn button{background:#e4711c!important;color:#fff!important;border-radius:12px!important}
+html.canli:not(.nuDark) #ckPg{background:#e4711c!important;color:#fff!important;border-radius:16px!important;font-size:19px;font-weight:800}
+html.canli:not(.nuDark) #ckPo,html.canli:not(.nuDark) #ckPl,html.canli:not(.nuDark) #recipeDetail a[href*="google"]{background:#f6e9c9!important;color:#4a3d1c!important;border:0!important;border-radius:14px!important}
+html.canli:not(.nuDark) #ckTog{color:#e4711c!important;border-color:#e4711c!important;background:transparent!important}
+html.canli:not(.nuDark) #recipeDetail .rcb{background:#3f5a1f;color:#fff;border-radius:14px}
+html.canli:not(.nuDark) th{background:#e3edcf!important;color:#3f5a1f;text-align:left}
+html.canli:not(.nuDark) td{border-bottom:1px solid #f1e3c1}
+html.canli:not(.nuDark) #nuFab{background:#e4711c;color:#fff;border-radius:50%;box-shadow:0 5px 0 #b8541a}
+html.canli:not(.nuDark) .toast,html.canli:not(.nuDark) #toast{background:#3f5a1f;color:#fff;border-radius:14px}
+</style>
+<style id="bordoCss">
+html.bordo:not(.nuDark){--navy:#8e2a3f;--navy2:#a53a50;--gold:#8e2a3f;--bg:#f5f2f2;--paper:#ffffff;--ink:#241a1c;--muted:#7a6a6d;--line:#e6dcdd;--green:#a53a50;--red:#8e2a3f;--amber:#b3563a;--r:18px;--sans:Inter,Roboto,"Segoe UI",system-ui,sans-serif}
+html.bordo:not(.nuDark) body{background:#f5f2f2;color:#241a1c;font-family:var(--sans);font-size:17px}
+html.bordo:not(.nuDark) button,html.bordo:not(.nuDark) input,html.bordo:not(.nuDark) select,html.bordo:not(.nuDark) textarea{font-family:var(--sans)}
+html.bordo:not(.nuDark) h1,html.bordo:not(.nuDark) h2,html.bordo:not(.nuDark) h3,html.bordo:not(.nuDark) .nuTitle,html.bordo:not(.nuDark) #recipeDetail>h3{font-family:var(--sans);font-weight:800;color:#241a1c;letter-spacing:-.01em}
+html.bordo:not(.nuDark) h4{font-family:var(--sans);font-weight:800;color:#8e2a3f;font-size:17px;margin:18px 0 8px;padding-left:10px;border-left:5px solid #8e2a3f}
+html.bordo:not(.nuDark) .nuTitle{font-size:36px;color:#8e2a3f}
+html.bordo:not(.nuDark) .nuHello{color:#7a6a6d;font-size:17px}
+html.bordo:not(.nuDark) .nuAsk2{background:#ffffff;border:2px solid #e6dcdd;border-radius:18px;padding:4px 4px 4px 16px}
+html.bordo:not(.nuDark) .nuAsk2 input{font-size:18px;border:0!important;background:transparent!important;outline:none!important;box-shadow:none!important}
+html.bordo:not(.nuDark) .nuAsk2 button{background:#8e2a3f;color:#fff;border-radius:14px;display:grid;place-items:center}
+html.bordo:not(.nuDark) #nuMic svg,html.bordo:not(.nuDark) #nuFab svg{width:24px;height:24px}
+html.bordo:not(.nuDark) .nuHint{color:#8d7b7e}
+html.bordo:not(.nuDark) .nuBig{gap:12px}
+html.bordo:not(.nuDark) .nuBig button{border-radius:22px;background:#ffffff;border:2px solid #eadfe0;box-shadow:0 4px 0 #e6dcdd;color:#241a1c;font-weight:800;font-size:17px;min-height:122px;gap:10px}
+html.bordo:not(.nuDark) .nuBig button:active{transform:translateY(3px);box-shadow:0 1px 0 #e6dcdd}
+html.bordo:not(.nuDark) .nuBig button i,html.bordo:not(.nuDark) .nuFT button i{font-style:normal;display:grid;place-items:center;font-size:0;line-height:0;width:56px;height:56px;border-radius:50%}
+html.bordo:not(.nuDark) .nuFT button i{width:44px;height:44px}
+html.bordo:not(.nuDark) .nuBig button i svg{width:30px;height:30px}
+html.bordo:not(.nuDark) .nuFT button i svg{width:24px;height:24px}
+html.bordo:not(.nuDark) .nuBig button:nth-child(1) i{background:#f6e4e8;color:#8e2a3f}
+html.bordo:not(.nuDark) .nuBig button:nth-child(2) i{background:#f6e4e8;color:#8e2a3f}
+html.bordo:not(.nuDark) .nuBig button:nth-child(3) i{background:#f6e4e8;color:#8e2a3f}
+html.bordo:not(.nuDark) .nuBig button:nth-child(4) i{background:#f6e4e8;color:#8e2a3f}
+html.bordo:not(.nuDark) .nuBig button:nth-child(5) i{background:#f6e4e8;color:#8e2a3f}
+html.bordo:not(.nuDark) .nuBig button:nth-child(6) i{background:#f6e4e8;color:#8e2a3f}
+html.bordo:not(.nuDark) .nuFT button i{background:#f3e6e9;color:#8e2a3f}
+html.bordo:not(.nuDark) .nuFT button,html.bordo:not(.nuDark) .nuMas,html.bordo:not(.nuDark) .nuG,html.bordo:not(.nuDark) #nuToday,html.bordo:not(.nuDark) .nuAll2,html.bordo:not(.nuDark) .nuMore>summary{border-radius:18px;background:#ffffff;border:2px solid #eadfe0;box-shadow:none}
+html.bordo:not(.nuDark) .nuFT button{font-weight:800;color:#241a1c}
+html.bordo:not(.nuDark) .nuMore>summary{color:#8e2a3f;font-weight:800}
+html.bordo:not(.nuDark) .nuMas{background:#f9ecef;border-color:#eadfe0}
+html.bordo:not(.nuDark) .nuMas .nm{color:#8e2a3f;font-weight:800}
+html.bordo:not(.nuDark) .nuMas .bb{color:#241a1c}
+html.bordo:not(.nuDark) .nuMas .st{color:#7a6a6d!important}
+html.bordo:not(.nuDark) .nuMas .av{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:#ffffff;border:2px solid #eadfe0}
+html.bordo:not(.nuDark) .nuCap,html.bordo:not(.nuDark) .nuH{color:#8e2a3f;text-transform:none;letter-spacing:0;font-size:18px;font-weight:800;margin:26px 4px 8px}
+html.bordo:not(.nuDark) .nuG{overflow:hidden}
+html.bordo:not(.nuDark) .nuR{background:#ffffff;border-bottom:1px solid #eadfe0;color:#241a1c}
+html.bordo:not(.nuDark) .nuR b{font-weight:800}
+html.bordo:not(.nuDark) .nuR span{color:#8d7b7e}
+html.bordo:not(.nuDark) .nuR:after{color:#8e2a3f}
+html.bordo:not(.nuDark) .nuR i{background:#f6e4e8!important;color:#8e2a3f;border-radius:50%;width:40px;height:40px;font-weight:800;font-size:18px}
+html.bordo:not(.nuDark) header{background:#8e2a3f!important;color:#f5f2f2!important;border-radius:0 0 22px 22px!important;box-shadow:0 4px 0 #8e2a3f!important}
+html.bordo:not(.nuDark) header h1{color:#f5f2f2;font-weight:800;letter-spacing:.04em;font-size:15px}
+html.bordo:not(.nuDark) header .founder,html.bordo:not(.nuDark) header .subhead{color:#e8c9d0!important}
+html.bordo:not(.nuDark) header .logo{background:#a53a50!important;border:2px solid #8e2a3f!important;color:#f5f2f2;border-radius:50%!important}
+html.bordo:not(.nuDark) header #nuBack,html.bordo:not(.nuDark) header #menuBtn,html.bordo:not(.nuDark) header #kBtn,html.bordo:not(.nuDark) header #sBtn,html.bordo:not(.nuDark) header #pBtn{color:#f5f2f2!important;background:#a53a50!important;border:0!important;border-radius:12px!important}
+html.bordo:not(.nuDark) header svg,html.bordo:not(.nuDark) header svg *{stroke:#f5f2f2!important}
+@media(max-width:850px){html.bordo:not(.nuDark) #bar{background:rgba(255,253,248,.98)!important;border-top:2px solid #e6dcdd!important}
+html.bordo:not(.nuDark) #bar button{color:#8d7b7e;font-weight:700}html.bordo:not(.nuDark) #bar button.on{color:#8e2a3f}}
+html.bordo:not(.nuDark) .card,html.bordo:not(.nuDark) .hero,html.bordo:not(.nuDark) #recipeDetail{background:#ffffff;border:2px solid #eadfe0;border-radius:20px;box-shadow:none}
+html.bordo:not(.nuDark) .hero{border-left:8px solid #8e2a3f}
+html.bordo:not(.nuDark) .btn{background:#8e2a3f;color:#fff;border-radius:14px;font-weight:800;min-height:48px}
+html.bordo:not(.nuDark) .btn.gold{background:#8e2a3f;color:#fff}
+html.bordo:not(.nuDark) .btn.light{background:#f3e6e9;color:#4a2f35;border:0}
+html.bordo:not(.nuDark) .btn.red{background:#8e2a3f}
+html.bordo:not(.nuDark) input,html.bordo:not(.nuDark) select,html.bordo:not(.nuDark) textarea{background:#ffffff;border:2px solid #e6dcdd;border-radius:14px;color:#241a1c}
+html.bordo:not(.nuDark) input:focus,html.bordo:not(.nuDark) select:focus,html.bordo:not(.nuDark) textarea:focus{outline:3px solid #e8b4c0;border-color:#8e2a3f}
+html.bordo:not(.nuDark) label{color:#4a2f35;font-weight:800}
+html.bordo:not(.nuDark) .pill,html.bordo:not(.nuDark) .chip{background:#f6e4e8;border:0;color:#8e2a3f;border-radius:20px;font-weight:800}
+html.bordo:not(.nuDark) .recipe .chip.id{display:none}
+html.bordo:not(.nuDark) .note{background:#f9ecef;border-left:6px solid #8e2a3f;border-radius:12px}
+html.bordo:not(.nuDark) .recipe{background:#ffffff;border:2px solid #eadfe0;border-radius:20px;box-shadow:0 3px 0 #e6dcdd;transform:none}
+html.bordo:not(.nuDark) .recipe:hover{border-color:#8e2a3f;transform:none}
+html.bordo:not(.nuDark) .recipe b{font-weight:800;font-size:17px}
+html.bordo:not(.nuDark) .recipe .ri{width:48px;height:48px;border-radius:50%;background:#f6e4e8!important;display:grid;place-items:center;font-size:0;flex:none}
+html.bordo:not(.nuDark) .recipe:nth-child(3n+2) .ri{background:#f6e4e8!important}
+html.bordo:not(.nuDark) .recipe:nth-child(3n) .ri{background:#f6e4e8!important}
+html.bordo:not(.nuDark) .recipe .ri:after{content:attr(data-m);font-weight:800;font-size:20px;color:#8e2a3f}
+html.bordo:not(.nuDark) .recipe .go,html.bordo:not(.nuDark) .fv{color:#8e2a3f}
+html.bordo:not(.nuDark) .sbr button,html.bordo:not(.nuDark) .ffchips button{background:#ffffff!important;color:#4a2f35!important;border:2px solid #e6dcdd!important;border-radius:22px!important;font-weight:800}
+html.bordo:not(.nuDark) .sbr button.on,html.bordo:not(.nuDark) .ffchips button.on{background:#8e2a3f!important;color:#fff!important;border-color:#8e2a3f!important}
+html.bordo:not(.nuDark) .sbn{background:#f9ecef!important;color:#4a2f35!important;border:0!important;border-left:6px solid #8e2a3f!important;border-radius:12px!important}
+html.bordo:not(.nuDark) .sbn button{background:#8e2a3f!important;color:#fff!important;border-radius:12px!important}
+html.bordo:not(.nuDark) #ckPg{background:#8e2a3f!important;color:#fff!important;border-radius:16px!important;font-size:19px;font-weight:800}
+html.bordo:not(.nuDark) #ckPo,html.bordo:not(.nuDark) #ckPl,html.bordo:not(.nuDark) #recipeDetail a[href*="google"]{background:#f3e6e9!important;color:#4a2f35!important;border:0!important;border-radius:14px!important}
+html.bordo:not(.nuDark) #ckTog{color:#8e2a3f!important;border-color:#8e2a3f!important;background:transparent!important}
+html.bordo:not(.nuDark) #recipeDetail .rcb{background:#8e2a3f;color:#fff;border-radius:14px}
+html.bordo:not(.nuDark) th{background:#f6e4e8!important;color:#8e2a3f;text-align:left}
+html.bordo:not(.nuDark) td{border-bottom:1px solid #eadfe0}
+html.bordo:not(.nuDark) #nuFab{background:#8e2a3f;color:#fff;border-radius:50%;box-shadow:0 5px 0 #6f1f30}
+html.bordo:not(.nuDark) .toast,html.bordo:not(.nuDark) #toast{background:#8e2a3f;color:#fff;border-radius:14px}
+
+html.bordo:not(.nuDark) body{font-size:16px}
+html.bordo:not(.nuDark) .nuTitle{color:#241a1c;font-size:30px}
+html.bordo:not(.nuDark) .nuBig button,html.bordo:not(.nuDark) .recipe,html.bordo:not(.nuDark) .nuFT button,html.bordo:not(.nuDark) .nuMas,html.bordo:not(.nuDark) .nuG,html.bordo:not(.nuDark) .card,html.bordo:not(.nuDark) .hero,html.bordo:not(.nuDark) #recipeDetail{border:1px solid #eadfe0;box-shadow:0 2px 12px rgba(60,20,30,.07);border-radius:16px}
+html.bordo:not(.nuDark) .nuBig button:active{box-shadow:0 1px 4px rgba(60,20,30,.1);transform:scale(.98)}
+html.bordo:not(.nuDark) .hero{border-left:1px solid #eadfe0;border-top:4px solid #8e2a3f}
+html.bordo:not(.nuDark) .nuBig button{min-height:110px}
+html.bordo:not(.nuDark) header{background:#fff!important;color:#241a1c!important;border-radius:0!important;box-shadow:0 1px 0 #e6dcdd!important}
+html.bordo:not(.nuDark) header h1{color:#241a1c;font-size:17px;letter-spacing:0}
+html.bordo:not(.nuDark) header .founder,html.bordo:not(.nuDark) header .subhead{color:#8d7b7e!important}
+html.bordo:not(.nuDark) header .logo{background:#f6e4e8!important;border:0!important;color:#8e2a3f;border-radius:50%!important}
+html.bordo:not(.nuDark) header #nuBack,html.bordo:not(.nuDark) header #menuBtn,html.bordo:not(.nuDark) header #kBtn,html.bordo:not(.nuDark) header #sBtn,html.bordo:not(.nuDark) header #pBtn{color:#8e2a3f!important;background:#f6e4e8!important;border-radius:12px!important}
+html.bordo:not(.nuDark) header svg,html.bordo:not(.nuDark) header svg *{stroke:#8e2a3f!important}
+html.bordo:not(.nuDark) .nuAsk2,html.bordo:not(.nuDark) #recipeSearch{border:1px solid #d9c8cb;border-radius:12px;background:#fff}
+html.bordo:not(.nuDark) .nuAsk2 button{background:#8e2a3f;border-radius:10px}
+html.bordo:not(.nuDark) .hero{border-left-width:1px}
+html.bordo:not(.nuDark) h4{border-left-color:#8e2a3f;color:#8e2a3f}
+html.bordo:not(.nuDark) .sbr button,html.bordo:not(.nuDark) .ffchips button{border:1.5px solid #8e2a3f!important;color:#8e2a3f!important;background:#fff!important;border-radius:999px!important;font-weight:600}
+html.bordo:not(.nuDark) .sbr button.on,html.bordo:not(.nuDark) .ffchips button.on{background:#8e2a3f!important;color:#fff!important}
+html.bordo:not(.nuDark) .btn{border-radius:12px;background:#8e2a3f;font-weight:700}
+html.bordo:not(.nuDark) .btn.light{background:#f6e4e8;color:#8e2a3f}
+html.bordo:not(.nuDark) #ckPg{border-radius:12px!important;font-weight:700}
+html.bordo:not(.nuDark) #ckPo,html.bordo:not(.nuDark) #ckPl,html.bordo:not(.nuDark) #recipeDetail a[href*="google"]{background:#f6e4e8!important;color:#8e2a3f!important}
+html.bordo:not(.nuDark) .pill,html.bordo:not(.nuDark) .chip{background:#f6e4e8;color:#8e2a3f;font-weight:700}
+html.bordo:not(.nuDark) .note{background:#f9ecef;border-left-color:#8e2a3f;border-radius:10px}
+html.bordo:not(.nuDark) #nuFab{box-shadow:0 4px 14px rgba(142,42,63,.4)}
+/* tarif kartı: fotoğrafsız, kategori bantlı */
+html.bordo:not(.nuDark) .recipe{display:block;position:relative;padding:0!important;overflow:hidden;border-radius:16px}
+html.bordo:not(.nuDark) .recipe .ri{display:flex;align-items:center;justify-content:center;width:auto;height:92px;border-radius:0;font-size:0;background:linear-gradient(135deg,#f6e4e8,#efd3da)!important;color:#8e2a3f;position:relative}
+html.bordo:not(.nuDark) .recipe .ri:after{display:none}
+html.bordo:not(.nuDark) .recipe .ri svg{width:52px;height:52px;opacity:.85}
+html.bordo:not(.nuDark) .recipe .ri .rtag{position:absolute;left:12px;bottom:-10px;background:#8e2a3f;color:#fff;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:4px 9px;border-radius:5px;font-family:var(--sans)}
+html.bordo:not(.nuDark) .recipe .rb{padding:18px 14px 14px}
+html.bordo:not(.nuDark) .recipe .rb b{font-size:18px;font-weight:800;color:#241a1c}
+html.bordo:not(.nuDark) .recipe .rb .small{color:#7a6a6d;margin-top:2px}
+html.bordo:not(.nuDark) .recipe .fv{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:10px;background:#fff;border:1px solid #eadfe0;color:#8e2a3f;display:grid;place-items:center}
+html.bordo:not(.nuDark) .recipe .go{display:none}
+/* sade düzen: tarif sayfasında önce malzeme ve yapılış */
+html.bordo:not(.nuDark) #recipeDetail{display:flex;flex-direction:column}
+html.bordo:not(.nuDark) #recipeDetail>*{order:20}
+html.bordo:not(.nuDark) #recipeDetail>.rcbar{order:0}
+html.bordo:not(.nuDark) #recipeDetail>.pill{order:1;align-self:flex-start;margin:8px 0 4px}
+html.bordo:not(.nuDark) #recipeDetail>h3{order:2;margin:0 0 4px}
+html.bordo:not(.nuDark) #recipeDetail>.small{order:3}
+html.bordo:not(.nuDark) #recipeDetail>#ckPrim{order:4}
+html.bordo:not(.nuDark) #recipeDetail>h4:first-of-type{order:5}
+html.bordo:not(.nuDark) #recipeDetail>.two{order:6}
+html.bordo:not(.nuDark) #recipeDetail>.tw{order:7}
+html.bordo:not(.nuDark) #recipeDetail>details.acc{order:8}
+html.bordo:not(.nuDark) #recipeDetail>#ckSpice{order:9}
+html.bordo:not(.nuDark) #recipeDetail>#ckTog{order:10}
+html.bordo:not(.nuDark) #recipeDetail>#gImgRow,html.bordo:not(.nuDark) #recipeDetail>.shLinkBtn{order:11;align-self:flex-start}
+html.bordo:not(.nuDark) #recipeDetail>.two .note{display:none}
+html.bordo:not(.nuDark) #recipeDetail>.two{grid-template-columns:1fr}
+html.bordo:not(.nuDark) #recipeDetail{align-items:stretch}
+html.bordo:not(.nuDark) #recipeDetail>*{flex:0 0 auto!important;max-width:100%;min-width:0;text-align:left;margin-left:0;margin-right:0}
+html.bordo:not(.nuDark) #recipeDetail>.rcbar,html.bordo:not(.nuDark) #recipeDetail>#ckPrim,html.bordo:not(.nuDark) #recipeDetail>.tw,html.bordo:not(.nuDark) #recipeDetail>details{width:100%}
+html.bordo:not(.nuDark) #recipeDetail>.tw{overflow-x:auto;height:auto!important;max-height:none!important}
+html.bordo:not(.nuDark) #recipeDetail>details{height:auto!important}
+html.bordo:not(.nuDark) #recipeDetail>#ckTog{align-self:flex-start}
+
+/* ana ekranı sadeleştir */
+html.bordo:not(.nuDark) .nuFT,html.bordo:not(.nuDark) .nuHint{display:none}
+html.bordo:not(.nuDark) .nuMas{margin-top:14px;padding:10px 12px}
+
+html.bordo:not(.nuDark) .recipe{display:flex!important;flex-direction:row;align-items:stretch;min-height:104px}
+html.bordo:not(.nuDark) .recipe .ri{flex:none;width:92px;height:auto;min-height:104px;border-radius:0}
+html.bordo:not(.nuDark) .recipe .ri svg{width:44px;height:44px}
+html.bordo:not(.nuDark) .recipe .ri .rtag{display:none}
+html.bordo:not(.nuDark) .recipe .rb{flex:1;min-width:0;padding:12px 46px 12px 12px;display:flex;flex-direction:column;justify-content:center}
+html.bordo:not(.nuDark) .recipe .rb b{font-size:19px;line-height:1.2}
+html.bordo:not(.nuDark) .recipe .rb .small{font-size:13px;color:#7a6a6d}
+html.bordo:not(.nuDark) .recipe .fv{top:10px;right:10px}
+
+html.bordo:not(.nuDark) .recipe .tagrow{margin-top:8px}
+html.bordo:not(.nuDark) .recipe .tagrow .chip{background:#f9ecef;color:#8e2a3f;border-radius:8px}
+html.bordo:not(.nuDark) #recipeCards{gap:14px}
+html.bordo:not(.nuDark) .nuBig button i,html.bordo:not(.nuDark) .nuFT button i{background:#f6e4e8!important;color:#8e2a3f!important}
+html.bordo:not(.nuDark) .nuR i{background:#f6e4e8!important;color:#8e2a3f}
+</style>
+<style id="premiumCss">
+html.premium:not(.nuDark){--navy:#172a46;--navy2:#2a3f63;--gold:#172a46;--bg:#f7f2e8;--paper:#fffdf9;--ink:#161d2e;--muted:#6f6a5c;--line:#e8dfcc;--green:#2a3f63;--red:#172a46;--amber:#a8864a;--r:18px;--sans:Inter,Roboto,"Segoe UI",system-ui,sans-serif}
+html.premium:not(.nuDark) body{background:#f7f2e8;color:#161d2e;font-family:var(--sans);font-size:17px}
+html.premium:not(.nuDark) button,html.premium:not(.nuDark) input,html.premium:not(.nuDark) select,html.premium:not(.nuDark) textarea{font-family:var(--sans)}
+html.premium:not(.nuDark) h1,html.premium:not(.nuDark) h2,html.premium:not(.nuDark) h3,html.premium:not(.nuDark) .nuTitle,html.premium:not(.nuDark) #recipeDetail>h3{font-family:var(--sans);font-weight:800;color:#161d2e;letter-spacing:-.01em}
+html.premium:not(.nuDark) h4{font-family:var(--sans);font-weight:800;color:#172a46;font-size:17px;margin:18px 0 8px;padding-left:10px;border-left:5px solid #172a46}
+html.premium:not(.nuDark) .nuTitle{font-size:36px;color:#172a46}
+html.premium:not(.nuDark) .nuHello{color:#6f6a5c;font-size:17px}
+html.premium:not(.nuDark) .nuAsk2{background:#fffdf9;border:2px solid #e8dfcc;border-radius:18px;padding:4px 4px 4px 16px}
+html.premium:not(.nuDark) .nuAsk2 input{font-size:18px;border:0!important;background:transparent!important;outline:none!important;box-shadow:none!important}
+html.premium:not(.nuDark) .nuAsk2 button{background:#172a46;color:#fff;border-radius:14px;display:grid;place-items:center}
+html.premium:not(.nuDark) #nuMic svg,html.premium:not(.nuDark) #nuFab svg{width:24px;height:24px}
+html.premium:not(.nuDark) .nuHint{color:#8a846f}
+html.premium:not(.nuDark) .nuBig{gap:12px}
+html.premium:not(.nuDark) .nuBig button{border-radius:22px;background:#fffdf9;border:2px solid #e8dfcc;box-shadow:0 4px 0 #e8dfcc;color:#161d2e;font-weight:800;font-size:17px;min-height:122px;gap:10px}
+html.premium:not(.nuDark) .nuBig button:active{transform:translateY(3px);box-shadow:0 1px 0 #e8dfcc}
+html.premium:not(.nuDark) .nuBig button i,html.premium:not(.nuDark) .nuFT button i{font-style:normal;display:grid;place-items:center;font-size:0;line-height:0;width:56px;height:56px;border-radius:50%}
+html.premium:not(.nuDark) .nuFT button i{width:44px;height:44px}
+html.premium:not(.nuDark) .nuBig button i svg{width:30px;height:30px}
+html.premium:not(.nuDark) .nuFT button i svg{width:24px;height:24px}
+html.premium:not(.nuDark) .nuBig button:nth-child(1) i{background:#f1e9d8;color:#172a46}
+html.premium:not(.nuDark) .nuBig button:nth-child(2) i{background:#f1e9d8;color:#172a46}
+html.premium:not(.nuDark) .nuBig button:nth-child(3) i{background:#f1e9d8;color:#172a46}
+html.premium:not(.nuDark) .nuBig button:nth-child(4) i{background:#f1e9d8;color:#172a46}
+html.premium:not(.nuDark) .nuBig button:nth-child(5) i{background:#f1e9d8;color:#172a46}
+html.premium:not(.nuDark) .nuBig button:nth-child(6) i{background:#f1e9d8;color:#172a46}
+html.premium:not(.nuDark) .nuFT button i{background:#f1e9d8;color:#172a46}
+html.premium:not(.nuDark) .nuFT button,html.premium:not(.nuDark) .nuMas,html.premium:not(.nuDark) .nuG,html.premium:not(.nuDark) #nuToday,html.premium:not(.nuDark) .nuAll2,html.premium:not(.nuDark) .nuMore>summary{border-radius:18px;background:#fffdf9;border:2px solid #e8dfcc;box-shadow:none}
+html.premium:not(.nuDark) .nuFT button{font-weight:800;color:#161d2e}
+html.premium:not(.nuDark) .nuMore>summary{color:#172a46;font-weight:800}
+html.premium:not(.nuDark) .nuMas{background:#f6efe0;border-color:#e8dfcc}
+html.premium:not(.nuDark) .nuMas .nm{color:#172a46;font-weight:800}
+html.premium:not(.nuDark) .nuMas .bb{color:#161d2e}
+html.premium:not(.nuDark) .nuMas .st{color:#6f6a5c!important}
+html.premium:not(.nuDark) .nuMas .av{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:#fffdf9;border:2px solid #e8dfcc}
+html.premium:not(.nuDark) .nuCap,html.premium:not(.nuDark) .nuH{color:#172a46;text-transform:none;letter-spacing:0;font-size:18px;font-weight:800;margin:26px 4px 8px}
+html.premium:not(.nuDark) .nuG{overflow:hidden}
+html.premium:not(.nuDark) .nuR{background:#fffdf9;border-bottom:1px solid #e8dfcc;color:#161d2e}
+html.premium:not(.nuDark) .nuR b{font-weight:800}
+html.premium:not(.nuDark) .nuR span{color:#8a846f}
+html.premium:not(.nuDark) .nuR:after{color:#172a46}
+html.premium:not(.nuDark) .nuR i{background:#f1e9d8!important;color:#172a46;border-radius:50%;width:40px;height:40px;font-weight:800;font-size:18px}
+html.premium:not(.nuDark) header{background:#172a46!important;color:#f7f2e8!important;border-radius:0 0 22px 22px!important;box-shadow:0 4px 0 #172a46!important}
+html.premium:not(.nuDark) header h1{color:#f7f2e8;font-weight:800;letter-spacing:.04em;font-size:15px}
+html.premium:not(.nuDark) header .founder,html.premium:not(.nuDark) header .subhead{color:#d8c9a5!important}
+html.premium:not(.nuDark) header .logo{background:#2a3f63!important;border:2px solid #172a46!important;color:#f7f2e8;border-radius:50%!important}
+html.premium:not(.nuDark) header #nuBack,html.premium:not(.nuDark) header #menuBtn,html.premium:not(.nuDark) header #kBtn,html.premium:not(.nuDark) header #sBtn,html.premium:not(.nuDark) header #pBtn{color:#f7f2e8!important;background:#2a3f63!important;border:0!important;border-radius:12px!important}
+html.premium:not(.nuDark) header svg,html.premium:not(.nuDark) header svg *{stroke:#f7f2e8!important}
+@media(max-width:850px){html.premium:not(.nuDark) #bar{background:rgba(255,253,248,.98)!important;border-top:2px solid #e8dfcc!important}
+html.premium:not(.nuDark) #bar button{color:#8a846f;font-weight:700}html.premium:not(.nuDark) #bar button.on{color:#172a46}}
+html.premium:not(.nuDark) .card,html.premium:not(.nuDark) .hero,html.premium:not(.nuDark) #recipeDetail{background:#fffdf9;border:2px solid #e8dfcc;border-radius:20px;box-shadow:none}
+html.premium:not(.nuDark) .hero{border-left:8px solid #172a46}
+html.premium:not(.nuDark) .btn{background:#172a46;color:#fff;border-radius:14px;font-weight:800;min-height:48px}
+html.premium:not(.nuDark) .btn.gold{background:#172a46;color:#fff}
+html.premium:not(.nuDark) .btn.light{background:#f1e9d8;color:#2b3550;border:0}
+html.premium:not(.nuDark) .btn.red{background:#172a46}
+html.premium:not(.nuDark) input,html.premium:not(.nuDark) select,html.premium:not(.nuDark) textarea{background:#fffdf9;border:2px solid #e8dfcc;border-radius:14px;color:#161d2e}
+html.premium:not(.nuDark) input:focus,html.premium:not(.nuDark) select:focus,html.premium:not(.nuDark) textarea:focus{outline:3px solid #d9c28f;border-color:#172a46}
+html.premium:not(.nuDark) label{color:#2b3550;font-weight:800}
+html.premium:not(.nuDark) .pill,html.premium:not(.nuDark) .chip{background:#f1e9d8;border:0;color:#172a46;border-radius:20px;font-weight:800}
+html.premium:not(.nuDark) .recipe .chip.id{display:none}
+html.premium:not(.nuDark) .note{background:#f6efe0;border-left:6px solid #172a46;border-radius:12px}
+html.premium:not(.nuDark) .recipe{background:#fffdf9;border:2px solid #e8dfcc;border-radius:20px;box-shadow:0 3px 0 #e8dfcc;transform:none}
+html.premium:not(.nuDark) .recipe:hover{border-color:#172a46;transform:none}
+html.premium:not(.nuDark) .recipe b{font-weight:800;font-size:17px}
+html.premium:not(.nuDark) .recipe .ri{width:48px;height:48px;border-radius:50%;background:#f1e9d8!important;display:grid;place-items:center;font-size:0;flex:none}
+html.premium:not(.nuDark) .recipe:nth-child(3n+2) .ri{background:#f1e9d8!important}
+html.premium:not(.nuDark) .recipe:nth-child(3n) .ri{background:#f1e9d8!important}
+html.premium:not(.nuDark) .recipe .ri:after{content:attr(data-m);font-weight:800;font-size:20px;color:#172a46}
+html.premium:not(.nuDark) .recipe .go,html.premium:not(.nuDark) .fv{color:#172a46}
+html.premium:not(.nuDark) .sbr button,html.premium:not(.nuDark) .ffchips button{background:#fffdf9!important;color:#2b3550!important;border:2px solid #e8dfcc!important;border-radius:22px!important;font-weight:800}
+html.premium:not(.nuDark) .sbr button.on,html.premium:not(.nuDark) .ffchips button.on{background:#172a46!important;color:#fff!important;border-color:#172a46!important}
+html.premium:not(.nuDark) .sbn{background:#f6efe0!important;color:#2b3550!important;border:0!important;border-left:6px solid #172a46!important;border-radius:12px!important}
+html.premium:not(.nuDark) .sbn button{background:#172a46!important;color:#fff!important;border-radius:12px!important}
+html.premium:not(.nuDark) #ckPg{background:#172a46!important;color:#fff!important;border-radius:16px!important;font-size:19px;font-weight:800}
+html.premium:not(.nuDark) #ckPo,html.premium:not(.nuDark) #ckPl,html.premium:not(.nuDark) #recipeDetail a[href*="google"]{background:#f1e9d8!important;color:#2b3550!important;border:0!important;border-radius:14px!important}
+html.premium:not(.nuDark) #ckTog{color:#172a46!important;border-color:#172a46!important;background:transparent!important}
+html.premium:not(.nuDark) #recipeDetail .rcb{background:#172a46;color:#fff;border-radius:14px}
+html.premium:not(.nuDark) th{background:#f1e9d8!important;color:#172a46;text-align:left}
+html.premium:not(.nuDark) td{border-bottom:1px solid #e8dfcc}
+html.premium:not(.nuDark) #nuFab{background:#172a46;color:#fff;border-radius:50%;box-shadow:0 5px 0 #0e1a30}
+html.premium:not(.nuDark) .toast,html.premium:not(.nuDark) #toast{background:#172a46;color:#fff;border-radius:14px}
+
+html.premium:not(.nuDark) body{font-size:16px}
+html.premium:not(.nuDark) .nuTitle{color:#161d2e;font-size:30px}
+html.premium:not(.nuDark) .nuBig button,html.premium:not(.nuDark) .recipe,html.premium:not(.nuDark) .nuFT button,html.premium:not(.nuDark) .nuMas,html.premium:not(.nuDark) .nuG,html.premium:not(.nuDark) .card,html.premium:not(.nuDark) .hero,html.premium:not(.nuDark) #recipeDetail{border:1px solid #e8dfcc;box-shadow:0 2px 12px rgba(23,42,70,.07);border-radius:16px}
+html.premium:not(.nuDark) .nuBig button:active{box-shadow:0 1px 4px rgba(23,42,70,.1);transform:scale(.98)}
+html.premium:not(.nuDark) .hero{border-left:1px solid #e8dfcc;border-top:4px solid #172a46}
+html.premium:not(.nuDark) .nuBig button{min-height:110px}
+html.premium:not(.nuDark) header{background:#fff!important;color:#161d2e!important;border-radius:0!important;box-shadow:0 1px 0 #e8dfcc!important}
+html.premium:not(.nuDark) header h1{color:#161d2e;font-size:17px;letter-spacing:0}
+html.premium:not(.nuDark) header .founder,html.premium:not(.nuDark) header .subhead{color:#8a846f!important}
+html.premium:not(.nuDark) header .logo{background:#f1e9d8!important;border:0!important;color:#172a46;border-radius:50%!important}
+html.premium:not(.nuDark) header #nuBack,html.premium:not(.nuDark) header #menuBtn,html.premium:not(.nuDark) header #kBtn,html.premium:not(.nuDark) header #sBtn,html.premium:not(.nuDark) header #pBtn{color:#172a46!important;background:#f1e9d8!important;border-radius:12px!important}
+html.premium:not(.nuDark) header svg,html.premium:not(.nuDark) header svg *{stroke:#172a46!important}
+html.premium:not(.nuDark) .nuAsk2,html.premium:not(.nuDark) #recipeSearch{border:1px solid #d8ccb0;border-radius:12px;background:#fff}
+html.premium:not(.nuDark) .nuAsk2 button{background:#172a46;border-radius:10px}
+html.premium:not(.nuDark) .hero{border-left-width:1px}
+html.premium:not(.nuDark) h4{border-left-color:#172a46;color:#172a46}
+html.premium:not(.nuDark) .sbr button,html.premium:not(.nuDark) .ffchips button{border:1.5px solid #172a46!important;color:#172a46!important;background:#fff!important;border-radius:999px!important;font-weight:600}
+html.premium:not(.nuDark) .sbr button.on,html.premium:not(.nuDark) .ffchips button.on{background:#172a46!important;color:#fff!important}
+html.premium:not(.nuDark) .btn{border-radius:12px;background:#172a46;font-weight:700}
+html.premium:not(.nuDark) .btn.light{background:#f1e9d8;color:#172a46}
+html.premium:not(.nuDark) #ckPg{border-radius:12px!important;font-weight:700}
+html.premium:not(.nuDark) #ckPo,html.premium:not(.nuDark) #ckPl,html.premium:not(.nuDark) #recipeDetail a[href*="google"]{background:#f1e9d8!important;color:#172a46!important}
+html.premium:not(.nuDark) .pill,html.premium:not(.nuDark) .chip{background:#f1e9d8;color:#172a46;font-weight:700}
+html.premium:not(.nuDark) .note{background:#f6efe0;border-left-color:#172a46;border-radius:10px}
+html.premium:not(.nuDark) #nuFab{box-shadow:0 4px 14px rgba(23,42,70,.35)}
+/* tarif kartı: fotoğrafsız, kategori bantlı */
+html.premium:not(.nuDark) .recipe{display:block;position:relative;padding:0!important;overflow:hidden;border-radius:16px}
+html.premium:not(.nuDark) .recipe .ri{display:flex;align-items:center;justify-content:center;width:auto;height:92px;border-radius:0;font-size:0;background:linear-gradient(135deg,#f1e9d8,#e6dac0)!important;color:#172a46;position:relative}
+html.premium:not(.nuDark) .recipe .ri:after{display:none}
+html.premium:not(.nuDark) .recipe .ri svg{width:52px;height:52px;opacity:.85}
+html.premium:not(.nuDark) .recipe .ri .rtag{position:absolute;left:12px;bottom:-10px;background:#172a46;color:#fff;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:4px 9px;border-radius:5px;font-family:var(--sans)}
+html.premium:not(.nuDark) .recipe .rb{padding:18px 14px 14px}
+html.premium:not(.nuDark) .recipe .rb b{font-size:18px;font-weight:800;color:#161d2e}
+html.premium:not(.nuDark) .recipe .rb .small{color:#6f6a5c;margin-top:2px}
+html.premium:not(.nuDark) .recipe .fv{position:absolute;top:8px;right:8px;width:38px;height:38px;border-radius:10px;background:#fff;border:1px solid #e8dfcc;color:#172a46;display:grid;place-items:center}
+html.premium:not(.nuDark) .recipe .go{display:none}
+/* sade düzen: tarif sayfasında önce malzeme ve yapılış */
+html.premium:not(.nuDark) #recipeDetail{display:flex;flex-direction:column}
+html.premium:not(.nuDark) #recipeDetail>*{order:20}
+html.premium:not(.nuDark) #recipeDetail>.rcbar{order:0}
+html.premium:not(.nuDark) #recipeDetail>.pill{order:1;align-self:flex-start;margin:8px 0 4px}
+html.premium:not(.nuDark) #recipeDetail>h3{order:2;margin:0 0 4px}
+html.premium:not(.nuDark) #recipeDetail>.small{order:3}
+html.premium:not(.nuDark) #recipeDetail>#ckPrim{order:4}
+html.premium:not(.nuDark) #recipeDetail>h4:first-of-type{order:5}
+html.premium:not(.nuDark) #recipeDetail>.two{order:6}
+html.premium:not(.nuDark) #recipeDetail>.tw{order:7}
+html.premium:not(.nuDark) #recipeDetail>details.acc{order:8}
+html.premium:not(.nuDark) #recipeDetail>#ckSpice{order:9}
+html.premium:not(.nuDark) #recipeDetail>#ckTog{order:10}
+html.premium:not(.nuDark) #recipeDetail>#gImgRow,html.premium:not(.nuDark) #recipeDetail>.shLinkBtn{order:11;align-self:flex-start}
+html.premium:not(.nuDark) #recipeDetail>.two .note{display:none}
+html.premium:not(.nuDark) #recipeDetail>.two{grid-template-columns:1fr}
+html.premium:not(.nuDark) #recipeDetail{align-items:stretch}
+html.premium:not(.nuDark) #recipeDetail>*{flex:0 0 auto!important;max-width:100%;min-width:0;text-align:left;margin-left:0;margin-right:0}
+html.premium:not(.nuDark) #recipeDetail>.rcbar,html.premium:not(.nuDark) #recipeDetail>#ckPrim,html.premium:not(.nuDark) #recipeDetail>.tw,html.premium:not(.nuDark) #recipeDetail>details{width:100%}
+html.premium:not(.nuDark) #recipeDetail>.tw{overflow-x:auto;height:auto!important;max-height:none!important}
+html.premium:not(.nuDark) #recipeDetail>details{height:auto!important}
+html.premium:not(.nuDark) #recipeDetail>#ckTog{align-self:flex-start}
+
+/* ana ekranı sadeleştir */
+html.premium:not(.nuDark) .nuFT,html.premium:not(.nuDark) .nuHint{display:none}
+html.premium:not(.nuDark) .nuMas{margin-top:14px;padding:10px 12px}
+
+html.premium:not(.nuDark) .recipe{display:flex!important;flex-direction:row;align-items:stretch;min-height:104px}
+html.premium:not(.nuDark) .recipe .ri{flex:none;width:92px;height:auto;min-height:104px;border-radius:0}
+html.premium:not(.nuDark) .recipe .ri svg{width:44px;height:44px}
+html.premium:not(.nuDark) .recipe .ri .rtag{display:none}
+html.premium:not(.nuDark) .recipe .rb{flex:1;min-width:0;padding:12px 46px 12px 12px;display:flex;flex-direction:column;justify-content:center}
+html.premium:not(.nuDark) .recipe .rb b{font-size:19px;line-height:1.2}
+html.premium:not(.nuDark) .recipe .rb .small{font-size:13px;color:#6f6a5c}
+html.premium:not(.nuDark) .recipe .fv{top:10px;right:10px}
+
+html.premium:not(.nuDark) .recipe .tagrow{margin-top:8px}
+html.premium:not(.nuDark) .recipe .tagrow .chip{background:#f6efe0;color:#172a46;border-radius:8px}
+html.premium:not(.nuDark) #recipeCards{gap:14px}
+html.premium:not(.nuDark) .nuBig button i,html.premium:not(.nuDark) .nuFT button i{background:#f1e9d8!important;color:#172a46!important}
+html.premium:not(.nuDark) .nuR i{background:#f1e9d8!important;color:#172a46}
+
+html.premium:not(.nuDark){--accent:#b8975a;--navy:#172a46;--gold:#b8975a}
+html.premium:not(.nuDark) .nuTitle{font-family:Fraunces,"Iowan Old Style",Georgia,serif;font-weight:600;font-size:34px;letter-spacing:-.01em;color:#172a46}
+html.premium:not(.nuDark) h1,html.premium:not(.nuDark) h2,html.premium:not(.nuDark) h3{font-weight:700;letter-spacing:-.01em}
+/* tek vurgu: şampanya altın */
+html.premium:not(.nuDark) header{box-shadow:0 2px 0 #b8975a!important;background:#fffdf9!important}
+html.premium:not(.nuDark) header .logo{background:#f1e9d8!important;color:#172a46}
+html.premium:not(.nuDark) header #nuBack,html.premium:not(.nuDark) header #menuBtn,html.premium:not(.nuDark) header #kBtn,html.premium:not(.nuDark) header #sBtn,html.premium:not(.nuDark) header #pBtn{background:#f1e9d8!important;color:#172a46!important}
+html.premium:not(.nuDark) header svg,html.premium:not(.nuDark) header svg *{stroke:#172a46!important}
+html.premium:not(.nuDark) h4{border-left-color:#b8975a;color:#172a46}
+html.premium:not(.nuDark) .hero{border-top-color:#b8975a}
+html.premium:not(.nuDark) .note{border-left-color:#b8975a;background:#f6efe0}
+html.premium:not(.nuDark) .nuAsk2 button{background:#172a46;color:#e9d5a3}
+html.premium:not(.nuDark) .fv,html.premium:not(.nuDark) .rcfav{color:#b8975a!important}
+html.premium:not(.nuDark) .recipe .fv{color:#b8975a}
+html.premium:not(.nuDark) .recipe .ri{color:#172a46}
+html.premium:not(.nuDark) .nuBig button i,html.premium:not(.nuDark) .nuFT button i,html.premium:not(.nuDark) .nuR i{background:#f1e9d8!important;color:#172a46!important}
+html.premium:not(.nuDark) #nuFab{background:#172a46;color:#e9d5a3;box-shadow:0 0 0 3px #b8975a,0 6px 16px rgba(23,42,70,.3)}
+html.premium:not(.nuDark) .btn,html.premium:not(.nuDark) #ckPg{background:#172a46;color:#f7f2e8}
+html.premium:not(.nuDark) .btn.gold{background:#b8975a;color:#172a46}
+html.premium:not(.nuDark) .btn.light,html.premium:not(.nuDark) #ckPo,html.premium:not(.nuDark) #ckPl{background:#f1e9d8!important;color:#172a46!important}
+html.premium:not(.nuDark) #ckTog{color:#8a6d33!important;border-color:#b8975a!important}
+html.premium:not(.nuDark) .sbr button,html.premium:not(.nuDark) .ffchips button{border-color:#b8975a!important;color:#172a46!important}
+html.premium:not(.nuDark) .sbr button.on,html.premium:not(.nuDark) .ffchips button.on{background:#172a46!important;color:#f7f2e8!important;border-color:#172a46!important}
+html.premium:not(.nuDark) .sbn button{background:#172a46!important;color:#f7f2e8!important}
+html.premium:not(.nuDark) .pill,html.premium:not(.nuDark) .chip{background:#f1e9d8;color:#172a46}
+html.premium:not(.nuDark) th{background:#f1e9d8!important;color:#172a46}
+html.premium:not(.nuDark) .nuMore>summary{color:#172a46}
+html.premium:not(.nuDark) a{color:#8a6d33}
+html.premium:not(.nuDark) .nuSeg{background:#f1e9d8;border-radius:12px}
+html.premium:not(.nuDark) .nuSeg button{background:transparent;color:#172a46;border-radius:10px;font-weight:700}
+html.premium:not(.nuDark) .nuSeg button.on{background:#172a46!important;color:#f7f2e8!important}
+@media(max-width:850px){html.premium:not(.nuDark) #bar button.on{color:#172a46;font-weight:800}
+html.premium:not(.nuDark) #bar{border-top:1px solid #b8975a!important}}
+</style>
+<script id="defterJs">(function(){
+if(!/defter|canli|bordo|premium/.test(document.documentElement.className))return;
+var RX=/[\u{1F000}-\u{1FAFF}\u{2B50}\u{2B06}\u{2705}\u{274C}\u{2728}\u{2795}\u{2796}\u{23F0}\u{23F1}\u{23F3}\u{2615}\u{2694}\u{2699}\u{267B}\u{26A1}\u{2600}-\u{2604}\u{263D}\u{263E}\u{FE0F}\u{200D}\u{20E3}]/gu;
+var I={book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5V5.5M9 7h7"/>',
+ cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.500 6-3v-4.500"/><path d="M22 9v6"/>',
+ pot:'<path d="M4 11h16v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M2 11h20M9 8c0-1.500 1-1.500 1-3M14 8c0-1.500 1-1.500 1-3"/>',
+ cal:'<rect x="3.500" y="5" width="17" height="15" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
+ cart:'<path d="M3 4h2.500l2 11h10l2-8H6.500"/><circle cx="9" cy="19.500" r="1.200"/><circle cx="16" cy="19.500" r="1.200"/>',
+ plus:'<path d="M12 5v14M5 12h14"/><rect x="3.500" y="3.500" width="17" height="17" rx="2"/>',
+ dice:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 1-1 1.700M12 17v.1"/>',
+ medal:'<circle cx="12" cy="9" r="5"/><path d="M9 13.500 7 21l5-2.500 5 2.500-2-7.500"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/>'};
+function svg(k,c){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(c?CI[c]:I[k])+'</svg>'}
+var CI={fork:'<path d="M7 3v7M5 3v4a2 2 0 0 0 4 0V3M7 10v11M17 3c-2.500 2-3 5-3 8h3v10"/>',cake:'<path d="M4 20h16M5 20v-6h14v6M5 14c0-1.500 1.500-1.500 3-1.500s1.500 1.500 3 1.500 1.500-1.500 3-1.500 1.500 1.500 3 1.500M12 12V8M12 8c-1 0-1-1.500 0-2.500 1 1 1 2.500 0 2.500"/>',leaf:'<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14zM5 19l8-8"/>',bread:'<path d="M4 11a4 4 0 0 1 4-4h8a4 4 0 0 1 1 7.800V19H7v-4.200A4 4 0 0 1 4 11z"/>',cup:'<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2"/>',fish:'<path d="M3 12c3-5 8-6 12-3l5-3v12l-5-3c-4 3-9 2-12-3z"/><circle cx="8" cy="11.500" r=".6"/>',hat:'<path d="M7 14a4 4 0 1 1 1-7.700A4 4 0 0 1 16 6.300 4 4 0 1 1 17 14v5H7zM7 17h10"/>'};
+function catIco(c){c=__sf(c);var k=/corba|bakliyat|meze|pilav|bulgur|makarna|eriste|sos|tursu|konserve|recel|garnitur/.test(c)?"pot":/(^| )et( |$)|tavuk|kebap|kofte|dolma|sarma/.test(c)?"fork":/tatli|kek|kurabiye/.test(c)?"cake":/salata|sebze|zeytinyagli|diyet|vegan/.test(c)?"leaf":/hamur|borek|ekmek|firin|sandvic|durum|kahvalti/.test(c)?"bread":/icecek/.test(c)?"cup":/balik|deniz/.test(c)?"fish":"hat";return k==="pot"?svg("pot"):svg(null,k)}
+
+var G={library:"book",ogren:"cap",pantryFinder:"pot",menu:"cal",shop:"cart",recipeManage:"plus"},F={surpriz:"dice",soru:"help",rozet:"medal"};
+function icons(root){
+ (root.querySelectorAll?root:document).querySelectorAll(".nuBig button[data-go]:not([data-d])").forEach(function(b){var k=G[b.getAttribute("data-go")];var i=b.querySelector("i");if(i&&k){i.innerHTML=svg(k);b.setAttribute("data-d","1")}});
+ (root.querySelectorAll?root:document).querySelectorAll(".nuFT button[data-fun]:not([data-d])").forEach(function(b){var k=F[b.getAttribute("data-fun")];var i=b.querySelector("i");if(i&&k){i.innerHTML=svg(k);b.setAttribute("data-d","1")}});
+ (root.querySelectorAll?root:document).querySelectorAll(".nuR i:not([data-d])").forEach(function(i){var b=i.parentNode.querySelector("b");i.textContent=b?b.textContent.trim().charAt(0).toLocaleUpperCase("tr"):"•";i.setAttribute("data-d","1")});
+ (root.querySelectorAll?root:document).querySelectorAll(".recipe .ri:not([data-m])").forEach(function(r){var s=r.parentNode.querySelector(".small");var t=s?s.textContent.trim():"";r.setAttribute("data-m",t?t.charAt(0).toLocaleUpperCase("tr"):"•");r.textContent="";if(/bordo|premium/.test(document.documentElement.className)){var cat=t.split("·")[0].trim();r.innerHTML=catIco(cat)+'<span class="rtag">'+cat.replace(/</g,"")+"</span>"}});
+ var sb=document.getElementById("sBtn");if(sb&&!sb.getAttribute("data-d")){sb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2b2218" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></svg>';sb.setAttribute("data-d","1")}
+ var m=(root.querySelector?root:document).querySelector("#nuMic:not([data-d])");if(m){m.innerHTML=svg("mic");m.setAttribute("data-d","1");var s=m.firstChild;if(s&&s.style){}}
+}
+function strip(n){
+ var w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,{acceptNode:function(x){var p=x.parentNode;if(!p)return 3;var g=p.nodeName;if(g==="SCRIPT"||g==="STYLE"||g==="TEXTAREA"||g==="NOSCRIPT")return 3;if(p.closest&&p.closest(".nuMas .av"))return 3;return RX.test(x.nodeValue)?(RX.lastIndex=0,1):(RX.lastIndex=0,3)}}),a=[],x;
+ while((x=w.nextNode()))a.push(x);
+ a.forEach(function(t){t.nodeValue=t.nodeValue.replace(RX,"").replace(/^\s+/,"")});
+}
+var busy=false;
+function run(n){if(busy)return;busy=true;try{icons(n);strip(n.nodeType===1||n.nodeType===9?n:document.body)}catch(e){}busy=false}
+function init(){run(document.body);new MutationObserver(function(ms){if(busy)return;busy=true;try{ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){icons(n);strip(n)}else if(n.nodeType===3&&n.parentNode&&RX.test(n.nodeValue)){RX.lastIndex=0;n.nodeValue=n.nodeValue.replace(RX,"").replace(/^\s+/,"")}RX.lastIndex=0})})}catch(e){}busy=false}).observe(document.body,{childList:true,subtree:true})}
+if(document.body)init();else document.addEventListener("DOMContentLoaded",init);
+})()</script>
 
 </body></html>
