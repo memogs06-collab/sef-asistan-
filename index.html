@@ -2165,7 +2165,7 @@ function methodSteps(r){
  if(!raw)return ["Bu reçeteye henüz özel yapım aşaması girilmemiş. Reçete düzenleme bölümünden hazırlanış adımlarını ekleyin."];
  // Reçetenin kendi yöntem metnini koru; noktalama ve noktalı virgüllerden gerçek işlem adımlarını ayır.
  const steps=raw.split(/(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ0-9])|\s*;\s*/u)
-  .map(x=>x.trim().replace(/^[-•\d.)\s]+/,""))
+  .map(x=>x.trim().replace(/^(?:[-•]\s*|\d+[.)]\s+)+/,""))
   .filter(Boolean);
  return steps.length?steps:[raw];
 }
@@ -2326,15 +2326,38 @@ showRecipe = function(id){
 function autoQty(q,u,md){var t=String(u||"").toLocaleLowerCase("tr").trim();md=md||3;
  if(Number.isFinite(q)){if((t==="g"||t==="gr")&&Math.abs(q)>=1000){q=q/1000;u="kg"}else if(t==="ml"&&Math.abs(q)>=1000){q=q/1000;u="L"}}
  return q.toLocaleString("tr-TR",{maximumFractionDigits:md})+" "+u}
+/* Büyük porsiyonda (10 üstü) tuz, baharat, sarımsak ve bağlayıcılar doğrusal çarpılmaz.
+   miktar = temel x (T/base) x (kişi/T)^k ; k=1 ise doğrusal. Katsayılar buradan değiştirilir. */
+function scaleExp(r,i){
+ var tr=function(x){return String(x||"").toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").trim()};
+ var n=tr(i[0]),u=tr(i[2]),cat=tr(r.cat),b=String(r.binder||"");
+ var corba=/corba/.test(cat);
+ var savory=!/tatli/.test(cat)&&!/hamur|bor/.test(cat)&&!/^(dough|yeast|fermentation|batter|syrup)$/.test(b)&&r.equip!=="pastry";
+ if(/tuzlu|taze|gazoz/.test(n))return 1;
+ if(corba&&b==="liaison"&&/^yumurta sarisi/.test(n))return 0.4;
+ if(corba&&/^(roux|roux_light|liaison|starch|slurry)$/.test(b)&&/^(un|bugday unu|misir unu|nisasta|misir nisastasi|pirinc unu)$/.test(n))return 0.8;
+ if(corba&&/^tereyagi/.test(n)&&u==="g")return 0.9;
+ if(!savory||u!=="g")return 1;
+ if(/^tuz\b/.test(n))return 0.9;
+ if(/^sarimsak/.test(n))return 0.85;
+ if(/^kuru nane|(pul biber|toz biber|karabiber|beyaz biber|isot|kimyon|kekik|tarcin|yenibahar|zerdecal|sumak|kori|paprika|muskat|defne|biberiye|garam masala)/.test(n)&&!/salca|ezme|sos/.test(n))return 0.8;
+ return 1}
 function scaleRecipe(id){
  let r=recipes.find(x=>x.id===id);if(!r)return;
  let rawPeople=Number($("recipePortions").value);let people=Number.isFinite(rawPeople)&&rawPeople>0?rawPeople:1;
- let base=Math.max(1,Number(r.base)||1),factor=people/base;
+ let base=Math.max(1,Number(r.base)||1),factor=people/base,T=Math.max(10,base),adj=false;
  $("scaledRecipeIngredients").innerHTML=r.ingredients.map(i=>{
-  let qty=Number(i[1])*factor;
-  let formatted=autoQty(qty,i[2],3);
+  let k=scaleExp(r,i),qty=Number(i[1])*factor,mark="";
+  if(k<1&&people>T){qty=Number(i[1])*(T/base)*Math.pow(people/T,k);adj=true;mark=" ✱";
+   if(String(i[2]).toLocaleLowerCase("tr")==="adet"){if(qty>=2)qty=Math.round(qty)}
+   else if(qty>=100)qty=Math.round(qty/5)*5;else if(qty>=10)qty=Math.round(qty);else qty=Math.round(qty*10)/10}
+  let formatted=autoQty(qty,i[2],3)+mark;
   return `<tr><td>${esc(i[0])}</td><td>${i[1]} ${esc(i[2])}</td><td><b>${esc(formatted)}</b></td></tr>`;
  }).join("");
+ try{var tb=$("scaledRecipeIngredients"),tbl=tb.parentNode,nt=$("scaleNote");
+  if(!nt){nt=document.createElement("div");nt.id="scaleNote";nt.className="note small";tbl.insertAdjacentElement("afterend",nt)}
+  nt.style.display=adj?"":"none";
+  nt.textContent="✱ Büyük porsiyonda tuz, baharat, sarımsak ve bağlayıcılar (un, yumurta sarısı vb.) doğrusal çarpılmadı. Ana malzeme ve sıvılar doğrusaldır. Kazan başında tadarak ayarlayın."}catch(e){}
  updateNutritionTotals(r,people);
 }
 function equipLabel(x){return ({formed:"Şekilli / tek sıra ürün; GN 60–90 mm başlangıç önerisi",saucy:"Soslu ürün; GN 90–100 mm başlangıç önerisi",stew:"Sulu yemek; GN 100–150 mm başlangıç önerisi",rice:"Pilav; GN 100–150 mm başlangıç önerisi",pastry:"Börek; GN 30–60 mm başlangıç önerisi",salad:"Salata; GN 60–100 mm başlangıç önerisi",soup:"Çorba kazanı veya sıcak servis ünitesi",grill:"Izgara/fırın ürünü; GN 60–100 mm veya tepsi",pasta:"Makarna; GN 100–150 mm servis kabı"})[x]||"Reçeteye göre belirlenmeli"}
@@ -7119,7 +7142,7 @@ function cardCanvas(r,pn){
     if(r.aliases&&r.aliases.length){var an="Diğer adı: "+[].concat(r.aliases).join(", ");wrap(an,"28px "+SANS,IW).slice(0,1).forEach(function(t){T(t,"italic 28px "+SANS,"#c9c2b0",P,y+4)});y+=44}
     // Bilgi çipleri
     var chips=[["KİŞİLİK",String(PN)],["MALZEME",String(ing.length)],["ADIM",String(sts.length)]];
-    if(r.id)chips.push(["KOD",String(r.id)]);
+    if(r.id&&String(r.id).length<=12)chips.push(["KOD",String(r.id)]);
     var cw=(IW-(chips.length-1)*14)/chips.length,cy=y+14;
     chips.forEach(function(c,i){var cx=P+i*(cw+14);R("rgba(255,255,255,.08)",cx,cy,cw,84,16);T(c[0],"700 20px "+SANS,"#c9c2b0",cx+cw/2,cy+12,"center");
       var f=c[1].length>9?"700 26px "+SANS:"800 38px "+SANS;T(c[1],f,"#fff",cx+cw/2,cy+(c[1].length>9?40:34),"center")});
@@ -9667,6 +9690,34 @@ html.premium:not(.nuDark) .nuSeg button{background:transparent;color:#172a46;bor
 html.premium:not(.nuDark) .nuSeg button.on{background:#172a46!important;color:#f7f2e8!important}
 @media(max-width:850px){html.premium:not(.nuDark) #bar button.on{color:#172a46;font-weight:800}
 html.premium:not(.nuDark) #bar{border-top:1px solid #b8975a!important}}
+
+/* ---- karanlık tema (premium) ---- */
+html.premium.nuDark{--gold:#c9a96a}
+html.premium.nuDark .recipe{display:flex!important;flex-direction:row;min-height:104px;padding:0!important;overflow:hidden;position:relative}
+html.premium.nuDark .recipe .ri{flex:none;width:92px;height:auto;min-height:104px;border-radius:0;font-size:0;display:flex;align-items:center;justify-content:center;background:#1d2740!important;color:#c9a96a;position:relative}
+html.premium.nuDark .recipe .ri:after{display:none}
+html.premium.nuDark .recipe .ri svg{width:44px;height:44px;opacity:.9;stroke:#c9a96a}
+html.premium.nuDark .recipe .ri .rtag{display:none!important}
+html.premium.nuDark .recipe .rb{flex:1;min-width:0;padding:12px 46px 12px 12px;display:flex;flex-direction:column;justify-content:center}
+html.premium.nuDark .recipe .rb b{font-size:19px;line-height:1.2}
+html.premium.nuDark .recipe .fv{position:absolute;top:8px;right:8px;color:#c9a96a}
+html.premium.nuDark .nuBig button i,html.premium.nuDark .nuFT button i{font-style:normal;display:grid;place-items:center;font-size:0;line-height:0;width:56px;height:56px;border-radius:50%;background:#1d2740;color:#c9a96a}
+html.premium.nuDark .nuBig button i svg{width:30px;height:30px}
+html.premium.nuDark .nuFT button i svg{width:24px;height:24px}
+html.premium.nuDark .nuR i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#1d2740;color:#c9a96a;font-style:normal;font-weight:800;font-size:18px}
+html.premium.nuDark #nuMic svg,html.premium.nuDark #nuFab svg{width:24px;height:24px}
+html.premium.nuDark header #sBtn svg{width:22px;height:22px}
+html.premium.nuDark #nuFab{background:#c9a96a;color:#0e1a30}
+html.premium.nuDark .btn{background:#c9a96a;color:#0e1a30}
+
+html.premium.nuDark #nuMic{background:#c9a96a!important;color:#0e1a30!important}
+html.premium.nuDark #nuMic svg,html.premium.nuDark #nuMic svg *{stroke:#0e1a30!important}
+html.premium.nuDark header{background:#141b2b!important}
+html.premium.nuDark header #sBtn,html.premium.nuDark header #nuBack,html.premium.nuDark header #menuBtn,html.premium.nuDark header #kBtn,html.premium.nuDark header #pBtn{background:#1d2740!important;color:#c9a96a!important}
+html.premium.nuDark header svg,html.premium.nuDark header svg *{stroke:#c9a96a!important}
+html.premium.nuDark .nuSeg button.on,html.premium.nuDark button.on{background:#c9a96a!important;color:#0e1a30!important}
+html.premium.nuDark .recipe .go{display:none}
+html.premium.nuDark a{color:#c9a96a}
 </style>
 <script id="defterJs">(function(){
 if(!/defter|canli|bordo|premium/.test(document.documentElement.className))return;
