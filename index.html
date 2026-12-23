@@ -2177,7 +2177,7 @@ function ingFlags(r){
  });
  return f}
 function hasDough(r,f){return f.dough||(f.flour&&/borek|hamur/.test(nk(r&&r.cat)))}
-function recipeProfile(r){
+function tplProfile(r){
  var eq=String((r&&r.equip)||"").toLowerCase(),c=nk(r&&r.cat),m=nk(r&&r.method);
  if(eq==="cold"||eq==="salad"||/salata|zeytinyagli/.test(c))return "C";
  if(eq==="fry"||eq==="griddle"||eq==="grill"||(/kizgin yag|derin yag|bol yag/.test(m)&&eq!=="oven"))return "D";
@@ -2188,7 +2188,7 @@ function isDoughCat(r){return /borek|hamur/.test(nk(r&&r.cat))||(r&&r.equip)==="
 function isSweetCat(r){return /tatli|kek|kurabiye|recel/.test(nk(r&&r.cat))}
 function isSliceable(r){return /borek|hamur|kek|tatli|firin urunleri/.test(nk(r&&r.cat))}
 function miseEnPlace(r){
- var p=recipeProfile(r),f=ingFlags(r),a=["Reçete, porsiyon sayısı ve servis saati doğrulanır; tüm malzemeler tartılır."];
+ var p=tplProfile(r),f=ingFlags(r),a=["Reçete, porsiyon sayısı ve servis saati doğrulanır; tüm malzemeler tartılır."];
  if(f.veg)a.push(p==="C"?"Sebze, meyve ve yeşillikler ayıklanır, yıkanır ve soğukta tutulur; doğrama biçimi ve boyutu eşitlenir.":"Sebze ve yeşillikler ayıklanır, yıkanır; doğrama biçimi ve boyutu eşitlenir.");
  if(f.meat)a.push("Et/tavuk/balık ayrı ekipman ve çalışma alanında hazırlanır; soğuk zincir korunur.");
  if(f.grain)a.push("Kuru bakliyat, tahıl ve pirinç yabancı maddelerden ayıklanır; gerekiyorsa yıkama/ıslatma işlemi yapılır.");
@@ -2205,7 +2205,7 @@ function cleanTips(r,p){
  if(t&&p==="C")t=t.split(/(?<=[.!?])\s+/).filter(function(x){return !/(63\s?°C|sıcak servis|sıcak sun|sıcak olarak servis)/i.test(x)}).join(" ");
  return t}
 function chefTips(r){
- var p=recipeProfile(r),c=nk(r.cat),t=[];
+ var p=tplProfile(r),c=nk(r.cat),t=[];
  t.push(cleanTips(r,p)||"Pişirme boyunca ürünün doku, renk ve kıvamı düzenli kontrol edilmelidir.");
  t.push(p==="A"?"Büyük üretimde tepsi/kalıp sayısını, fırın kapasitesini ve raflar arası ısı farkını dikkate alın; tepsilerin yerini pişirme ortasında değiştirin.":p==="C"?"Büyük üretimde soğutucu kapasitesini ve soğuk zinciri planlayın; ürünü küçük partiler halinde hazırlayıp servise yakın tamamlayın.":p==="D"?"Büyük üretimde yağ/ızgara kapasitesini ve parti büyüklüğünü planlayın; her partide ürün ve yağ sıcaklığını kontrol edin.":"Büyük üretimde reçete katsayısını doğrudan uygulamakla yetinmeyin; kazan taban alanı, doluluk, ısı dağılımı ve parti büyüklüğünü de dikkate alın.");
  t.push(isSweetCat(r)?"Şeker, yağ ve aroma dengesini temsilî numune üzerinden tadarak onaylayın.":"Tuz ve baharatı toplu üretimde aşamalı ekleyin; son ayarı temsilî numune üzerinden şef tadımıyla yapın.");
@@ -2217,13 +2217,13 @@ function chefTips(r){
  return Array.from(new Set(t))}
 var SAFETY_QC="Gıda güvenliği: Ürün sıcaklığı, bekletme süresi ve servis koşulları işletmenin doğrulanmış prosedürüne uygun.";
 function qualityChecks(r){
- var p=recipeProfile(r),f=ingFlags(r);
+ var p=tplProfile(r),f=ingFlags(r);
  if(p==="A")return ["Renk: Üst ve alt yüzey eşit altın renkte; yanık veya soluk bölge yok.",hasDough(r,f)?"Doku: Hamur/yufka katları çiğ kalmamış; kabuk beklenen çıtırlıkta, katlar dengeli ayrışmış.":"Doku: Ana malzeme uygun yumuşaklıkta; yüzey kurumamış veya yanmamış.",/borek|hamur/.test(nk(r.cat))?"İç dolgu: Dolgu dengeli ve eşit dağılmış; sulanma yok.":"Pişme: Fırın ısısı ve süresi reçeteye uygun; iç kısım tam pişmiş.","Lezzet: Tuz/tatlılık, yağ ve baharat dengesi temsilî porsiyonda tadılarak onaylanmış.",isSliceable(r)?"Porsiyon: Pişme sonrası kısa dinlendirilip eşit dilimlenmiş; dilim gramajı standartlaştırılmış.":"Porsiyon: Porsiyon gramajı ve görünüş standartlaştırılmış.",SAFETY_QC];
  if(p==="C")return ["Renk: Doğal renk korunmuş; oksidasyon/kararma, solma veya sulanma yok.","Doku: Ürün diri ve dengeli; sos veya krema ayrışmamış.","Sıcaklık: Ürün +4 °C veya altında; soğuk zincir kırılmamış, servis kapları soğuk.",isSweetCat(r)?"Kıvam: Tatlı kıvamını almış; dilimlenince veya kaşıkla alınınca şeklini koruyor.":"Soslama: Sos/dressing servise yakın eklenmiş; ürün sulanmamış.","Lezzet: Tuz, asit, yağ/şeker ve baharat dengesi soğukken tadılarak onaylanmış.","Porsiyon: Porsiyon gramajı ve görünüş standartlaştırılmış.",SAFETY_QC];
  if(p==="D")return ["Renk: Eşit altın/kızarmış renk; yanık veya soluk bölge yok.","Doku: Dış yüzey beklenen çıtırlıkta, iç kısım pişmiş; ürün yağ çekmemiş.",isFryRecipe(r)?"Yağ: Kızartma yağı temiz ve kokusuz; fazla yağ süzülmüş.":"Izgara/tava izi: Mühürleme eşit; yapışma veya yanık yok.","İç sıcaklık: Ürünün iç sıcaklığı ölçülmüş ve işletmenin doğrulanmış değerine ulaşmış.","Lezzet: Tuz ve baharat dengesi temsilî porsiyonda tadılarak onaylanmış.","Porsiyon: Porsiyon gramajı ve görünüş standartlaştırılmış.",SAFETY_QC];
  return ["Renk: Ürünün beklenen doğal rengi korunmuş; yanma veya aşırı kararma yok.","Doku: Ana malzeme uygun yumuşaklıkta; sebze ve garnitürler dağılmamış.","Kıvam: Sos/çorba/pilav reçetenin hedef dokusunda; ayrışma, topak veya aşırı sulanma yok.","Lezzet: Tuz, asit, yağ ve baharat dengesi temsilî porsiyonda tadılarak onaylanmış.","Porsiyon: Servis kepçesi/kaşığı ve porsiyon gramajı standartlaştırılmış.",SAFETY_QC]}
 function commonErrors(r){
- var p=recipeProfile(r),f=ingFlags(r),c=nk(r.cat),a=[];
+ var p=tplProfile(r),f=ingFlags(r),c=nk(r.cat),a=[];
  if(p==="A"){
   a.push("Fırını önceden ısıtmamak: Pişme süresi uzar, yüzey düzensiz kabarır veya kurur; fırını ön ısıtmayla hazır edin.");
   a.push("Tepsiyi/kalıbı yeterince hazırlamamak: Ürün yapışır ve dilimlenirken dağılır; yağlayın veya yağlı kâğıt kullanın.");
@@ -2252,7 +2252,7 @@ function commonErrors(r){
  if(/^et |tavuk|kofte|kebap/.test(c))a.push("Eti kalabalık ve soğuk tencereye yüklemek: Mühürleme yerine haşlama etkisi oluşur; partiler halinde çalışın.");
  return a}
 function serviceGuidance(r){
- var p=recipeProfile(r),c=nk(r.cat);
+ var p=tplProfile(r),c=nk(r.cat);
  if(p==="A")return isSliceable(r)?"Pişirme sonrası kısa süre dinlendirip eşit dilimleyin; temiz spatula ile alın. Servis boyunca sıcaklığı, kabuk/yüzey durumunu ve dilim gramajını takip edin.":"Pişirme sonrası kısa süre dinlendirip porsiyonlayın; temiz spatula veya maşa kullanın. Servis boyunca sıcaklığı, görünüşü ve porsiyon gramajını takip edin.";
  if(p==="C")return "Soğuk zinciri koruyun (+4 °C veya altı); servis kaplarını soğutun ve küçük partiler halinde servis edin. Sos veya garnitürü servise yakın ekleyin; porsiyon dağılımını standartlaştırın.";
  if(p==="D")return "Ürünü pişer pişmez servise alın; fazla yağı süzdürün ve sıcak muhafazada üstünü sıkıca kapatmayın (buhar çıtırlığı bozar). Servis boyunca sıcaklığı ve porsiyon gramajını takip edin.";
@@ -2260,7 +2260,7 @@ function serviceGuidance(r){
  return "Servis küvetine ürünün formunu bozmayacak derinlikte ve uygun parti büyüklüğünde alın. Porsiyon kepçesi/maşası belirleyin; servis boyunca sıcaklık, görünüş ve porsiyon gramajını takip edin."}
 function storageGuidance(r){
  var base="Ürünü oda sıcaklığında kontrolsüz bekletmeyin. Sıcak muhafaza, hızlı soğutma, soğuk depolama, yeniden ısıtma ve azami bekleme süreleri için işletmenin onaylı HACCP planını ve yürürlükteki mevzuatı uygulayın. Çiğ/pişmiş ürünleri ayırın, kapları tarih-saat ve ürün adıyla etiketleyin. Bu reçete kartı tek başına raf ömrü veya güvenli sıcaklık limiti belirlemez.";
- return recipeProfile(r)==="C"?"Soğuk ürünü +4 °C veya altında muhafaza edin. "+base:base}
+ return tplProfile(r)==="C"?"Soğuk ürünü +4 °C veya altında muhafaza edin. "+base:base}
 function inferBinderRecommendation(r){
  /* Meyane/bağlayıcı önerisi yalnızca çorba, sos ve sulu yemek kategorilerinde gösterilir. */
  const catKey=String(r?.cat||"").toLocaleLowerCase("tr");
